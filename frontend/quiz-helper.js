@@ -694,18 +694,11 @@ export class BaseQuiz {
         const nextQuestionNumber = Math.min(questionsCompleted + 1, this.totalQuestions);
         
         // Determine button text and additional info based on progress
-<<<<<<< Updated upstream
-        const buttonText = quizCompleted ? 'View Results' : (hasProgress ? 'Continue Quiz' : 'Start Quiz');
-        const buttonAriaLabel = quizCompleted
-            ? `View results for the ${quizTitle} quiz`
-            : (hasProgress ? `Continue the ${quizTitle} quiz from question ${nextQuestionNumber}` : `Start the ${quizTitle} quiz`);
-=======
         const buttonText = hasProgress ? 'Continue Quiz' : 'Start Quiz';
         const buttonAriaLabel = quizCompleted
             ? `${quizTitle} quiz is already completed. Contact your PM or an admin user if you need it reset.`
             : (hasProgress ? `Continue the ${quizTitle} quiz from question ${nextQuestionNumber}` : `Start the ${quizTitle} quiz`);
         const completedResetMessage = 'If you need this quiz reset, contact your PM or an admin user.';
->>>>>>> Stashed changes
         
         // Create progress info HTML if there's existing progress
         const progressInfoHTML = hasProgress ? `
