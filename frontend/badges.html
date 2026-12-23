@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="styles/badges.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script type="module" src="./scripts/badges.js" defer></script>
+    <script type="module" src="./scripts/profile-overlay.js"></script>
     <style>
         /* Remove the border under the header */
         .app-header h1 {
@@ -69,9 +70,9 @@
             <a href="badges.html" class="badges-button" aria-label="View your earned badges">
                 <i class="fa-solid fa-award"></i> Badges
             </a>
-            <a href="index.html" class="profile-button" aria-label="View your profile">
+            <button type="button" class="profile-button" aria-label="View your profile">
                 <i class="fa-solid fa-user"></i> Profile
-            </a>
+            </button>
             <button class="logout-button" onclick="handleLogout()" aria-label="Logout">Logout</button>
         </div>
     </header>

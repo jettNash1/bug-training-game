@@ -4,6 +4,7 @@ import { QuizProgressService } from '../services/QuizProgressService.js';
 import { QuizList } from '../quiz-list.js?v=quiz-catalog-20260914';
 import { checkAuth, clearAuthenticationCache } from '../auth.js';
 import { cacheManager } from './cache-manager.js';
+import { showProfileOverlay } from './profile-overlay.js';
 
 function sanitizeGuideUrl(url) {
     if (typeof url !== 'string') {
@@ -829,7 +830,7 @@ class IndexPage {
         profileButton.className = 'profile-button';
         profileButton.innerHTML = '<i class="fa-solid fa-user"></i> Profile';
         profileButton.setAttribute('aria-label', 'View your profile');
-        profileButton.addEventListener('click', () => this.showProfileOverlay());
+        profileButton.addEventListener('click', () => showProfileOverlay());
         
         // Insert buttons before the logout button (info, badges, profile)
         headerRightSection.insertBefore(infoButton, logoutButton);
@@ -904,6 +905,7 @@ class IndexPage {
                     left: 0;
                     width: 100%;
                     height: 100%;
+                    box-sizing: border-box;
                     background-color: rgba(0, 0, 0, 0.75);
                     display: flex;
                     justify-content: center;
@@ -915,12 +917,21 @@ class IndexPage {
                 .profile-content {
                     background-color: white;
                     border-radius: 12px;
-                    width: 95%;
-                    max-width: 600px;
-                    max-height: 90vh;
+                    box-sizing: border-box;
+                    width: min(92vw, 1080px);
+                    max-width: 1080px;
+                    min-height: min(72vh, 680px);
+                    max-height: 92vh;
                     overflow-y: auto;
                     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-                    padding: 2rem;
+                    padding: 2.5rem;
+                }
+
+                .profile-sections {
+                    display: grid;
+                    grid-template-columns: minmax(240px, 0.9fr) minmax(280px, 1.1fr);
+                    gap: 2rem;
+                    align-items: start;
                 }
                 
                 .profile-header {
@@ -1036,23 +1047,43 @@ class IndexPage {
                     background-color: var(--primary-color-dark, #3a80d2);
                 }
                 
-                .profile-message {
-                    padding: 0.75rem;
-                    border-radius: 4px;
-                    margin-top: 1rem;
+                .profile-toast {
+                    position: sticky;
+                    top: 0;
+                    z-index: 2;
+                    box-sizing: border-box;
+                    width: 100%;
+                    margin-bottom: 1rem;
+                    padding: 0.9rem 1.25rem;
+                    border-radius: 8px;
                     text-align: center;
+                    font-weight: 600;
+                    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
                 }
                 
-                .profile-message.success {
+                .profile-toast.success {
                     background-color: #d4edda;
                     color: #155724;
                     border: 1px solid #c3e6cb;
                 }
                 
-                .profile-message.error {
+                .profile-toast.error {
                     background-color: #f8d7da;
                     color: #721c24;
                     border: 1px solid #f5c6cb;
+                }
+
+                @media (max-width: 800px) {
+                    .profile-content {
+                        width: 100%;
+                        min-height: auto;
+                        padding: 1.5rem;
+                    }
+
+                    .profile-sections {
+                        grid-template-columns: 1fr;
+                        gap: 1.25rem;
+                    }
                 }
             `;
             document.head.appendChild(style);
@@ -1171,167 +1202,6 @@ class IndexPage {
                 }
             `;
             document.head.appendChild(style);
-        }
-    }
-
-    // Show profile overlay with user details and password change
-    showProfileOverlay() {
-        const username = localStorage.getItem('username');
-        if (!username) {
-            alert('Unable to load profile. Please log in again.');
-            return;
-        }
-
-        // Create overlay
-        const overlay = document.createElement('div');
-        overlay.className = 'profile-overlay';
-        overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-labelledby', 'profile-title');
-
-        // Create content
-        const content = document.createElement('div');
-        content.className = 'profile-content';
-
-        // Header
-        const header = document.createElement('div');
-        header.className = 'profile-header';
-        header.innerHTML = `
-            <h2 id="profile-title">My Profile</h2>
-            <button class="profile-close-btn" aria-label="Close profile">&times;</button>
-        `;
-
-        // Profile info section
-        const profileSection = document.createElement('div');
-        profileSection.className = 'profile-section';
-        profileSection.innerHTML = `
-            <h3>User Information</h3>
-            <div class="profile-info">
-                <div class="profile-info-item">
-                    <span class="profile-info-label">Username:</span>
-                    <span class="profile-info-value">${username}</span>
-                </div>
-                <div class="profile-info-item">
-                    <span class="profile-info-label">Role:</span>
-                    <span class="profile-info-value">Learner</span>
-                </div>
-            </div>
-        `;
-
-        // Password change section
-        const passwordSection = document.createElement('div');
-        passwordSection.className = 'profile-section';
-        passwordSection.innerHTML = `
-            <h3>Change Password</h3>
-            <form class="password-change-form" id="password-change-form">
-                <div class="form-group">
-                    <label for="current-password">Current Password:</label>
-                    <input type="password" id="current-password" class="form-control" required minlength="6" aria-label="Current password">
-                </div>
-                <div class="form-group">
-                    <label for="new-password">New Password:</label>
-                    <input type="password" id="new-password" class="form-control" required minlength="6" aria-label="New password">
-                </div>
-                <div class="form-group">
-                    <label for="confirm-new-password">Confirm New Password:</label>
-                    <input type="password" id="confirm-new-password" class="form-control" required minlength="6" aria-label="Confirm new password">
-                </div>
-                <button type="submit" class="profile-btn profile-btn-primary" aria-label="Change password">
-                    <i class="fa-solid fa-key"></i>
-                    Change Password
-                </button>
-                <div id="password-message"></div>
-            </form>
-        `;
-
-        // Assemble content
-        content.appendChild(header);
-        content.appendChild(profileSection);
-        content.appendChild(passwordSection);
-        overlay.appendChild(content);
-        document.body.appendChild(overlay);
-
-        // Event listeners
-        const closeBtn = overlay.querySelector('.profile-close-btn');
-        closeBtn.addEventListener('click', () => overlay.remove());
-
-        // Close on overlay click
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) {
-                overlay.remove();
-            }
-        });
-
-        // Escape key handler
-        const handleEscape = (e) => {
-            if (e.key === 'Escape') {
-                overlay.remove();
-                document.removeEventListener('keydown', handleEscape);
-            }
-        };
-        document.addEventListener('keydown', handleEscape);
-
-        // Form submission
-        const form = document.getElementById('password-change-form');
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            await this.handlePasswordChange();
-        });
-    }
-
-    // Handle password change
-    async handlePasswordChange() {
-        const currentPassword = document.getElementById('current-password').value;
-        const newPassword = document.getElementById('new-password').value;
-        const confirmPassword = document.getElementById('confirm-new-password').value;
-        const messageDiv = document.getElementById('password-message');
-
-        // Validation
-        if (!currentPassword || !newPassword || !confirmPassword) {
-            this.showProfileMessage('Please fill in all fields.', 'error');
-            return;
-        }
-
-        if (newPassword.length < 6) {
-            this.showProfileMessage('New password must be at least 6 characters long.', 'error');
-            return;
-        }
-
-        if (newPassword !== confirmPassword) {
-            this.showProfileMessage('New passwords do not match.', 'error');
-            return;
-        }
-
-        try {
-            const response = await this.apiService.changeUserPassword(currentPassword, newPassword);
-
-            if (response.success) {
-                this.showProfileMessage('Password changed successfully!', 'success');
-                
-                // Clear form
-                document.getElementById('current-password').value = '';
-                document.getElementById('new-password').value = '';
-                document.getElementById('confirm-new-password').value = '';
-            } else {
-                throw new Error(response.message || 'Failed to change password');
-            }
-        } catch (error) {
-            console.error('Failed to change password:', error);
-            this.showProfileMessage(error.message || 'Failed to change password. Please check your current password.', 'error');
-        }
-    }
-
-    // Show profile message
-    showProfileMessage(message, type) {
-        const messageDiv = document.getElementById('password-message');
-        messageDiv.className = `profile-message ${type}`;
-        messageDiv.textContent = message;
-        
-        // Auto-hide success messages after 5 seconds
-        if (type === 'success') {
-            setTimeout(() => {
-                messageDiv.className = '';
-                messageDiv.textContent = '';
-            }, 5000);
         }
     }
 
