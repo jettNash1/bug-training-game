@@ -136,37 +136,16 @@ export class CMSTestingQuiz extends BaseQuiz {
     
     // Calculate the score percentage
     calculateScorePercentage() {
-        const correctAnswers = this.player.questionHistory.filter(q => 
-            q.selectedAnswer && q.isCorrect
-        ).length;
+        const correctAnswers = this.player.questionHistory.filter(q => this.isHistoryItemCorrect(q)).length;
         return Math.round((correctAnswers / Math.max(1, this.player.questionHistory.length)) * 100);
     }
 
     // Wait for timer settings to be loaded before starting the game
     async startGameWhenReady() {
-        console.log('[CMSTestingQuiz] Waiting for timer settings to be loaded...');
-        
-        // Wait for timer settings to be available
-        let attempts = 0;
-        const maxAttempts = 50; // 5 seconds max wait
-        
-        while (attempts < maxAttempts) {
-            if (this.timePerQuestion !== undefined && this.timePerQuestion !== null) {
-                console.log('[CMSTestingQuiz] Timer settings ready, starting game...');
-                break;
-            }
-            
-            await new Promise(resolve => setTimeout(resolve, 100));
-            attempts++;
+        await this.waitForSettings();
+        if (typeof this.addPageUnloadHandler === 'function') {
+            this.addPageUnloadHandler();
         }
-        
-        if (attempts >= maxAttempts) {
-            console.warn('[CMSTestingQuiz] Timeout waiting for timer settings, proceeding with defaults');
-        }
-        
-        // Add page unload handler for timer persistence
-        this.addPageUnloadHandler();
-        
         this.startGame();
     }
 
@@ -427,24 +406,7 @@ export class CMSTestingQuiz extends BaseQuiz {
             descriptionElement.textContent = scenario.description;
         }
 
-        // Update question progress
-        const questionProgress = document.getElementById('question-progress');
-        if (questionProgress) {
-            questionProgress.textContent = `Question: ${questionCount + 1}/15`;
-        }
-        
-        // Update level indicator
-        const levelIndicator = document.getElementById('level-indicator');
-        if (levelIndicator) {
-            levelIndicator.textContent = `Level: ${currentLevel}`;
-        }
-        
-        // Update progress bar
-        const progressFill = document.getElementById('progress-fill');
-        if (progressFill) {
-            const progressPercentage = (questionCount / 15) * 100;
-            progressFill.style.width = `${progressPercentage}%`;
-        }
+        this.updateHeaderProgress();
         
         // Display options with enhanced shuffling from BaseQuiz
         const optionsContainer = document.getElementById('options-container');
@@ -529,38 +491,25 @@ export class CMSTestingQuiz extends BaseQuiz {
                 this.questionTimer = null;
             }
 
-            // Find the correct answer (option with highest experience)
             const currentScenarios = this.getCurrentScenarios();
             const scenarioIndex = this.player.questionHistory.length % 5;
             const scenario = currentScenarios[scenarioIndex];
-            const correctAnswer = scenario.options.reduce((prev, current) => 
-                (prev.experience > current.experience) ? prev : current
-            );
 
-            // Mark selected answer as correct or incorrect
-            if (timedOut) {
-                selectedAnswer.isCorrect = false;
-            } else {
-                selectedAnswer.isCorrect = selectedAnswer === correctAnswer;
-            }
-            
-            // Set timeout flag if applicable
-            if (timedOut) {
-                selectedAnswer.isTimeout = true;
+            if (!timedOut && selectedAnswer) {
+                this.player.experience += selectedAnswer.experience || 0;
             }
 
-            // Add to question history - use the LOCAL scenario variable, not this.currentScenario
-            this.player.questionHistory.push({
-                scenario: scenario,
-                selectedAnswer: selectedAnswer,
-                isCorrect: selectedAnswer.isCorrect,
-                timeSpent: this.questionStartTime ? Date.now() - this.questionStartTime : null
+            const timeSpent = this.questionStartTime ? Date.now() - this.questionStartTime : null;
+            const recordedAnswer = this.recordQuestionResult({
+                selectedAnswer,
+                scenario,
+                timedOut,
+                timeSpent
             });
 
-            // Update experience
             this.player.experience = Math.min(
                 this.maxXP,
-                this.player.experience + (selectedAnswer.experience || 0)
+                this.player.experience
             );
 
             // Increment scenario counter
@@ -571,7 +520,7 @@ export class CMSTestingQuiz extends BaseQuiz {
             this.outcomeScreen.classList.remove('hidden');
             
             // Use base class method for configuration-aware content
-            this.showOutcome(selectedAnswer);
+            this.showOutcome(recordedAnswer);
 
             // Save progress in background (non-blocking)
             this.saveProgress().catch(err => {
@@ -606,29 +555,7 @@ export class CMSTestingQuiz extends BaseQuiz {
 
     // Update progress display
     updateProgress() {
-        // Get current level and question count
-        const currentLevel = this.getCurrentLevel();
-        const totalAnswered = this.player.questionHistory.length;
-        const questionNumber = Math.min(totalAnswered + 1, 15);
-        
-        // Update level indicator
-        const levelIndicator = document.getElementById('level-indicator');
-        if (levelIndicator) {
-            levelIndicator.textContent = `Level: ${currentLevel}`;
-        }
-        
-        // Update question progress
-        const questionProgress = document.getElementById('question-progress');
-        if (questionProgress) {
-            questionProgress.textContent = `Question: ${questionNumber}/15`;
-        }
-        
-        // Update progress bar
-        const progressFill = document.getElementById('progress-fill');
-        if (progressFill) {
-            const progressPercentage = (totalAnswered / 15) * 100;
-            progressFill.style.width = `${progressPercentage}%`;
-        }
+        this.updateHeaderProgress();
     }
 
     // End the quiz

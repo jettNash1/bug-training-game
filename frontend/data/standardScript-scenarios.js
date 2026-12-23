@@ -210,7 +210,7 @@ export const standardScriptScenarios = {
                     },
                     {
                         text: 'Focus only on positive test cases to improve execution speed',
-                        outcome: 'both positive tests (expected behaviour) and negative tests (where potential issues or errors may lie for invalid inputs) should be considered for coverage.',
+                        outcome: 'Both positive tests (expected behaviour) and negative tests (where potential issues or errors may lie for invalid inputs) should be considered for coverage.',
                         experience: -10
                     },
                     {
