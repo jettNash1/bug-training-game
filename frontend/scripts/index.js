@@ -5,6 +5,13 @@ import { QuizList } from '../quiz-list.js?v=quiz-catalog-20260914';
 import { checkAuth, clearAuthenticationCache } from '../auth.js';
 import { cacheManager } from './cache-manager.js';
 
+function sanitizeGuideUrl(url) {
+    if (typeof url !== 'string') {
+        return '';
+    }
+    return url.trim().replace(/\?+$/, '');
+}
+
 function normalizeQuizName(quizName) {
     // Use the QuizProgressService's normalizeQuizName to ensure consistency
     if (window.quizProgressService) {
@@ -1363,7 +1370,15 @@ class IndexPage {
             try {
                 const cached = localStorage.getItem('guideSettings');
                 if (cached) {
-                    guideSettings = JSON.parse(cached);
+                    const cachedSettings = JSON.parse(cached);
+                    guideSettings = Object.fromEntries(
+                        Object.entries(cachedSettings || {}).map(([quizName, setting]) => [
+                            quizName,
+                            setting && typeof setting === 'object'
+                                ? { ...setting, url: sanitizeGuideUrl(setting.url) }
+                                : setting
+                        ])
+                    );
                     settingsSource = 'localStorage';
                     // console.log('[Index] Using cached guide settings from localStorage:', guideSettings);
                 } else {
@@ -1408,12 +1423,13 @@ class IndexPage {
             // console.log(`[Index] Processing guide button for quiz: ${quiz} (normalized: ${normalizedQuiz})`);
             // console.log(`[Index] - Found setting:`, setting);
             
-            if (setting && setting.enabled && setting.url) {
-                btn.href = setting.url;
+            const guideUrl = sanitizeGuideUrl(setting?.url);
+            if (setting && setting.enabled && guideUrl) {
+                btn.href = guideUrl;
                 btn.target = '_blank';
                 btn.rel = 'noopener noreferrer';
                 btn.style.display = 'block';
-                btn.setAttribute('data-guide-url', setting.url);
+                btn.setAttribute('data-guide-url', guideUrl);
                 btn.setAttribute('data-guide-enabled', 'true');
                 // console.log(`[Index] - Enabled guide button: ${setting.url}`);
             } else {
@@ -1901,9 +1917,10 @@ window.reloadGuideSettings = () => {
 // After IndexPage is initialized and window.indexPage is set
 function restoreGuideButtonHrefs() {
     document.querySelectorAll('.quiz-guide-button').forEach(btn => {
-        const url = btn.getAttribute('data-guide-url');
+        const url = sanitizeGuideUrl(btn.getAttribute('data-guide-url'));
         if (url && btn.href !== url) {
             btn.href = url;
+            btn.setAttribute('data-guide-url', url);
             btn.target = '_blank';
             btn.rel = 'noopener noreferrer';
         }

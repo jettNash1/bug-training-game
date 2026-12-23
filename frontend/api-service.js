@@ -2507,6 +2507,32 @@ export class APIService {
         }
     }
 
+    sanitizeGuideUrl(url) {
+        if (typeof url !== 'string') {
+            return '';
+        }
+        return url.trim().replace(/\?+$/, '');
+    }
+
+    sanitizeGuideSettings(settings) {
+        if (!settings || typeof settings !== 'object') {
+            return {};
+        }
+
+        return Object.fromEntries(
+            Object.entries(settings).map(([quizName, setting]) => {
+                if (!setting || typeof setting !== 'object') {
+                    return [quizName, setting];
+                }
+
+                return [quizName, {
+                    ...setting,
+                    url: typeof setting.url === 'string' ? this.sanitizeGuideUrl(setting.url) : setting.url
+                }];
+            })
+        );
+    }
+
     // Guide settings methods for quiz UI
     async fetchGuideSettings(quizName) {
         const cacheKey = `fetchGuideSettings_${quizName || 'all'}`;
@@ -2557,9 +2583,11 @@ export class APIService {
                         // console.log(`[API] Found ${validSettings.length} valid guide settings out of ${Object.keys(data.data).length} total`);
                     }
                     
+                    const sanitizedSettings = this.sanitizeGuideSettings(data.data || {});
+
                     // Save to localStorage for backup (if possible)
                     try {
-                        localStorage.setItem('guideSettings', JSON.stringify(data.data || {}));
+                        localStorage.setItem('guideSettings', JSON.stringify(sanitizedSettings));
                         console.log('[API] Saved guide settings to localStorage');
                     } catch (e) {
                         console.warn('[API] Error saving guide settings to localStorage (possibly incognito mode):', e);
@@ -2567,7 +2595,7 @@ export class APIService {
                     
                     return {
                         success: true,
-                        data: data.data || {}
+                        data: sanitizedSettings
                     };
                 }
                 
@@ -2582,7 +2610,7 @@ export class APIService {
                 try {
                     const settingsJson = localStorage.getItem('guideSettings');
                     if (settingsJson) {
-                        const settings = JSON.parse(settingsJson);
+                        const settings = this.sanitizeGuideSettings(JSON.parse(settingsJson));
                         console.log('[API] Using localStorage fallback for guide settings');
                         return {
                             success: true,

@@ -18,7 +18,7 @@ export class FunctionalInterviewQuiz extends BaseQuiz {
                 { threshold: 0, message: '📚 Consider reviewing functional interview best practices and try again!' }
             ],
             quizName: 'functional-interview',
-            quizTitle: 'Functional Testing',
+            quizTitle: 'Functional Testing Interview',
             quizDescription: 'Review your understanding of functional testing with comprehensive scenarios and questions. Master functional testing concepts, and methodologies.'
         };
         

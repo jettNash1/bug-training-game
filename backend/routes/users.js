@@ -7,9 +7,39 @@ const auth = require('../middleware/auth');
 const bcrypt = require('bcryptjs');
 const { getOrCreateCatalog } = require('../utils/quiz-catalog');
 
+function getCorrectOption(scenario) {
+    const options = Array.isArray(scenario?.options) ? scenario.options : [];
+    if (!options.length) {
+        return null;
+    }
+    return options.reduce((best, option) =>
+        (Number(option?.experience) > Number(best?.experience) ? option : best)
+    , options[0]);
+}
+
+function isSameOption(selectedAnswer, correctOption) {
+    if (!selectedAnswer || !correctOption) {
+        return false;
+    }
+    if (
+        selectedAnswer.originalIndex != null
+        && correctOption.originalIndex != null
+        && Number(selectedAnswer.originalIndex) === Number(correctOption.originalIndex)
+    ) {
+        return true;
+    }
+    const selectedText = String(selectedAnswer.text || '').trim();
+    const correctText = String(correctOption.text || '').trim();
+    return Boolean(selectedText && correctText && selectedText === correctText);
+}
+
 function isHistoryItemCorrect(item) {
     if (!item || item.timedOut === true || item.selectedAnswer?.isTimeout === true) {
         return false;
+    }
+    const correctOption = getCorrectOption(item.scenario);
+    if (correctOption) {
+        return isSameOption(item.selectedAnswer, correctOption);
     }
     return item.isCorrect === true;
 }

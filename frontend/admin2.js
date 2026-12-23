@@ -4,6 +4,7 @@ import {
     DEFAULT_QUIZ_CATEGORIES,
     flattenCatalogQuizIds,
     getDefaultCatalog,
+    formatQuizDisplayName,
     getQuizCatalog,
     invalidateQuizCatalogCache,
     setCachedCatalog
@@ -37,6 +38,9 @@ export class Admin2Dashboard {
         // Additional initialization for Admin2Dashboard
         this.isRowView = false; // Default to grid view
         this.guideSettings = {};
+        this.openDetailsUsername = null;
+        this.detailsRefreshBound = false;
+        this.detailsRefreshInFlight = false;
         
         // Store the dashboard instance globally for easier access
         window.adminDashboard = this;
@@ -3906,8 +3910,47 @@ export class Admin2Dashboard {
         };
     }
 
+    closeUserDetailsOverlay() {
+        document.querySelectorAll('.user-details-overlay:not([data-dialog-type="quiz-questions"])').forEach((overlay) => {
+            overlay.remove();
+        });
+        this.openDetailsUsername = null;
+    }
+
+    bindDetailsRefresh() {
+        if (this.detailsRefreshBound) {
+            return;
+        }
+
+        this.detailsRefreshBound = true;
+        const refreshOpenDetails = () => {
+            if (!this.openDetailsUsername || this.detailsRefreshInFlight) {
+                return;
+            }
+
+            const openOverlay = document.querySelector('.user-details-overlay:not([data-dialog-type="quiz-questions"])');
+            if (!openOverlay) {
+                this.openDetailsUsername = null;
+                return;
+            }
+
+            this.detailsRefreshInFlight = true;
+            this.showUserDetails(this.openDetailsUsername).finally(() => {
+                this.detailsRefreshInFlight = false;
+            });
+        };
+
+        window.addEventListener('focus', refreshOpenDetails);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                refreshOpenDetails();
+            }
+        });
+    }
+
     async showUserDetails(username) {
         try {
+            this.bindDetailsRefresh();
             console.log(`[Admin] Fetching fresh data for user: ${username}`);
             const progressResponse = await this.apiService.getUserProgress(username);
 
@@ -3941,6 +3984,9 @@ export class Admin2Dashboard {
                 hiddenQuizzes
             });
 
+            this.closeUserDetailsOverlay();
+            this.openDetailsUsername = username;
+
             // Create the overlay
             const overlay = document.createElement('div');
             overlay.className = 'user-details-overlay';
@@ -3965,7 +4011,15 @@ export class Admin2Dashboard {
             closeBtn.setAttribute('tabindex', '0');
             closeBtn.innerHTML = '×';
             
+            const refreshBtn = document.createElement('button');
+            refreshBtn.className = 'refresh-details-btn';
+            refreshBtn.type = 'button';
+            refreshBtn.textContent = 'Refresh';
+            refreshBtn.setAttribute('aria-label', `Refresh details for ${username}`);
+            refreshBtn.setAttribute('tabindex', '0');
+
             header.appendChild(title);
+            header.appendChild(refreshBtn);
             header.appendChild(closeBtn);
             
             // Only create the Overview content - remove tabs since they're not needed
@@ -4044,7 +4098,7 @@ export class Admin2Dashboard {
                         <div class="stat-row"><strong>Status:</strong> <span>${status}</span></div>
                         <div class="stat-row"><strong>Score:</strong> <span>${scoreDisplay}</span></div>
                         <div class="stat-row"><strong>Questions:</strong> <span>${questionsAnswered}/15</span></div>
-                        <div class="stat-row"><strong>Attempts:</strong> <span>${attemptCount}</span></div>
+                        <div class="stat-row" title="Increases only when an admin resets this quiz"><strong>Attempts:</strong> <span>${attemptCount}</span></div>
                         <div class="stat-row"><strong>Last Active:</strong> <span>${this.formatDate(lastActive)}</span></div>
                             <div class="visibility-control">
                                 <strong>Visibility:</strong>
@@ -4216,30 +4270,42 @@ export class Admin2Dashboard {
             overlay.appendChild(content);
             document.body.appendChild(overlay);
             
-            // Add event listener for close button
-            closeBtn.addEventListener('click', () => {
-                overlay.remove();
+            const closeDetails = () => {
+                this.closeUserDetailsOverlay();
+            };
+
+            refreshBtn.addEventListener('click', () => {
+                this.showUserDetails(username);
             });
+            refreshBtn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.showUserDetails(username);
+                }
+            });
+
+            // Add event listener for close button
+            closeBtn.addEventListener('click', closeDetails);
             
             // Add keyboard support for close button
             closeBtn.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    overlay.remove();
+                    closeDetails();
                 }
             });
             
             // Add event listener for clicking outside the modal
             overlay.addEventListener('click', (e) => {
                 if (e.target === overlay) {
-                    overlay.remove();
+                    closeDetails();
                 }
             });
             
             // Add escape key handler
             const handleEscape = (e) => {
                 if (e.key === 'Escape') {
-                    overlay.remove();
+                    closeDetails();
                     document.removeEventListener('keydown', handleEscape);
                 }
             };
@@ -4513,7 +4579,7 @@ export class Admin2Dashboard {
                     if (confirm(`Are you sure you want to delete ${username}'s account? This cannot be undone.`)) {
                         try {
                             await this.deleteUserAccount(username);
-                            overlay.remove();
+                            this.closeUserDetailsOverlay();
                             this.showSuccess(`Account deleted for ${username}`);
                             await this.loadUsers();
                         } catch (error) {
@@ -4533,7 +4599,7 @@ export class Admin2Dashboard {
 
             // Add event listeners to the existing close button that was created earlier
             closeBtn.addEventListener('click', () => {
-                overlay.remove();
+                this.closeUserDetailsOverlay();
             });
             
             closeBtn.addEventListener('keydown', (e) => {
@@ -6782,12 +6848,14 @@ export class Admin2Dashboard {
         if (item.timedOut === true || item.isTimedOut === true || item.selectedAnswer?.isTimeout === true) {
             return false;
         }
-        if (item.status === 'passed' || item.isCorrect === true) return true;
-        if (item.status === 'failed' || item.status === 'timeout' || item.isCorrect === false) return false;
-
         const selectedText = item.selectedAnswer?.text || '';
         const correctText = item.correctAnswer?.text || '';
-        return Boolean(selectedText && correctText && selectedText === correctText);
+        if (selectedText && correctText) {
+            return selectedText === correctText;
+        }
+        if (item.status === 'passed' || item.isCorrect === true) return true;
+        if (item.status === 'failed' || item.status === 'timeout' || item.isCorrect === false) return false;
+        return false;
     }
 
     countCorrectAnswers(questionHistory) {
@@ -10378,42 +10446,7 @@ export class Admin2Dashboard {
 
     // Helper function to format quiz names from kebab-case to Title Case with more descriptive names
     formatQuizName(quizName) {
-        if (!quizName) return '';
-
-        // Map of quiz names to their display names
-        const displayNames = {
-            'exploratory': 'Exploratory Testing',
-            'standard-script-testing': 'Standard Script Testing',
-            'fully-scripted': 'Fully Scripted Testing',
-            'script-metrics-troubleshooting': 'Script Metrics & Troubleshooting',
-            'locale-testing': 'Locale & Internationalization Testing',
-            'build-verification': 'Build Verification Testing',
-            'test-types-tricks': 'Test Types & Techniques',
-            'test-support': 'Test Support & Maintenance',
-            'sanity-smoke': 'Sanity & Smoke Testing',
-            'time-management': 'Time Management & Planning',
-            'risk-analysis': 'Risk Analysis & Assessment',
-            'risk-management': 'Risk Management & Mitigation',
-            'non-functional': 'Non-Functional Testing',
-            'issue-verification': 'Issue Verification & Validation',
-            'issue-tracking-tools': 'Issue Tracking & Management Tools',
-            'raising-tickets': 'Raising & Managing Tickets',
-            'reports': 'Test Reports & Documentation',
-            'cms-testing': 'CMS & Content Management Testing (CRUD)',
-            'email-testing': 'Email & Communication Testing',
-            'content-copy': 'Content & Copy Testing',
-            'tester-mindset': 'Tester Mindset & Approach',
-            'communication': 'Communication & Collaboration',
-            'initiative': 'Initiative & Proactivity',
-            'automation-interview': 'Automation Interview',
-            'functional-interview': 'Functional Testing Interview'
-        };
-
-        // Return the display name if it exists, otherwise format the original name
-        return displayNames[quizName] || quizName
-            .split('-')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
+        return formatQuizDisplayName(quizName);
     }
 
     // SIMPLIFIED AUTO-RESET SYSTEM - NO RECURSION

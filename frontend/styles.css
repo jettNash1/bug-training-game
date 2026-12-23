@@ -12,6 +12,12 @@
     --progress-bg: #edf2f7;
 }
 
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--background-color);
     color: var(--text-primary);
@@ -40,7 +46,7 @@ body {
 
 .categories-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px 16px; /* 24px row gap, 16px column gap */
     padding: 2rem;
     max-width: 1400px;
@@ -57,6 +63,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100%;
+    min-width: 0;
     padding-bottom: 1rem;
 }
 
@@ -95,12 +102,13 @@ body {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    min-width: 0;
 }
 
 /* Two-column layout for categories with more than 5 quizzes */
 .quiz-list-two-column {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
     column-gap: 1.25rem;
 }
@@ -119,6 +127,9 @@ body {
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     transition: all 0.2s ease;
     min-height: 200px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .quiz-item {
@@ -135,9 +146,11 @@ body {
     color: inherit;
 }
 
-.quiz-item-wrapper:hover {
+.quiz-item-wrapper:hover,
+.category-card .quiz-list .quiz-item-wrapper:hover {
     box-shadow: 0 4px 8px rgba(0,0,0,0.15);
     transform: translateY(-2px);
+    border: 2px solid #000 !important;
 }
 
 .guide-button-container {
@@ -147,7 +160,10 @@ body {
     gap: 8px;
     flex-wrap: wrap;
     width: 100%;
-    padding: 8px 16px 16px 16px;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 8px 12px 16px 12px;
     margin-top: auto;
     position: relative;
     z-index: 10;
@@ -165,6 +181,8 @@ body {
     font-weight: 500;
     text-align: center;
     width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
     cursor: pointer;
     border: none;
 }
@@ -191,6 +209,8 @@ body {
     font-weight: 500;
     text-align: center;
     width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
     cursor: pointer;
     border: none;
     transition: all 0.2s ease;
@@ -348,6 +368,10 @@ body {
     justify-content: center;
     gap: 8px;
     flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .quiz-guide-button {
@@ -369,6 +393,75 @@ body {
 }
 
 /* Responsive Styles */
+@media (max-width: 900px) {
+    .app-header {
+        padding: 1rem;
+        align-items: flex-start;
+    }
+
+    .logo {
+        width: 100%;
+    }
+
+    .logo h1 {
+        font-size: 1.35rem;
+    }
+
+    .user-menu {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .user-info {
+        text-align: left;
+        margin-right: auto;
+    }
+
+    .info-button,
+    .badges-button,
+    .profile-button,
+    .logout-button {
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo {
+        gap: 0.6rem;
+    }
+
+    .logo img {
+        height: 24px;
+        max-width: 108px;
+        object-fit: contain;
+    }
+
+    .logo h1 {
+        flex: 1;
+        min-width: 0;
+        font-size: 1.15rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .logo {
+        flex-wrap: wrap;
+    }
+
+    .logo h1 {
+        flex: none;
+        width: 100%;
+    }
+
+    .info-button,
+    .badges-button,
+    .profile-button,
+    .logout-button {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+}
+
 @media (max-width: 768px) {
     .quiz-item {
         min-height: 200px;
@@ -583,6 +676,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
     padding: 1.5rem 2rem;
     background: var(--card-background);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
@@ -595,6 +690,7 @@ body {
     display: flex;
     align-items: center;
     gap: 1rem;
+    min-width: 0;
 }
 
 .logo img {
@@ -606,6 +702,7 @@ body {
     margin: 0;
     font-size: 1.8rem;
     color: var(--primary-color);
+    line-height: 1.2;
 }
 
 .logo-text {
@@ -649,7 +746,27 @@ body {
 .user-menu {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.app-footer {
+    padding: 1.5rem 1rem 2rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.quiz-page-footer {
+    margin-top: 1.5rem;
+}
+
+.login-copyright {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    color: #ffffff;
+    font-size: 0.95rem;
 }
 
 .user-info {
@@ -1486,11 +1603,11 @@ select:disabled {
     pointer-events: none;
 }
 
-/* Add hover effect for quiz items */
-.quiz-item:hover .quiz-icon {
-    background: rgba(52, 152, 219, 0.2);
-    transform: scale(1.05);
-    transition: all 0.2s ease;
+/* Keep the quiz icon unchanged on card hover */
+.quiz-item:hover .quiz-icon,
+.quiz-item-wrapper:hover .quiz-icon {
+    background: transparent;
+    transform: none;
 }
 
 /* Add styles for locked quizzes */
@@ -1515,7 +1632,7 @@ select:disabled {
 /* Add styles for category cards grid */
 .categories-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px 16px; /* 24px row gap, 16px column gap */
     padding: 2rem;
     max-width: 1400px;
@@ -1525,19 +1642,19 @@ select:disabled {
 /* Responsive adjustments */
 @media (max-width: 1200px) {
     .categories-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 768px) {
     .categories-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         padding: 1rem;
     }
     
     /* On mobile, revert two-column layout back to single column */
     .quiz-list-two-column {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     
     /* On mobile, category cards don't need to span multiple columns */
@@ -2034,29 +2151,43 @@ select:disabled {
     }
 }
 
-/* Add specific hover styles for each state */
-.quiz-item.completed-perfect:hover {
+/* Darker hover fill covers the whole card, including the action buttons */
+.quiz-item-wrapper.completed-perfect:hover,
+.category-card .quiz-list .quiz-item-wrapper.completed-perfect:hover {
     background-color: #43A047 !important; /* Slightly darker green */
-    border: none !important;
+    border-color: #000 !important;
 }
 
-.quiz-item.completed-partial:hover {
+.quiz-item-wrapper.completed-partial:hover,
+.category-card .quiz-list .quiz-item-wrapper.completed-partial:hover {
     background-color: #F57C00 !important; /* Slightly darker orange */
-    border: none !important;
+    border-color: #000 !important;
 }
 
-.quiz-item.in-progress:hover {
+.quiz-item-wrapper.in-progress:hover,
+.category-card .quiz-list .quiz-item-wrapper.in-progress:hover {
     background-color: #FFA000 !important; /* Slightly darker yellow */
-    border: none !important;
+    border-color: #000 !important;
 }
 
-.quiz-item.not-started:hover {
+.quiz-item-wrapper.not-started:hover,
+.category-card .quiz-list .quiz-item-wrapper.not-started:hover {
     background-color: #F5F5F5 !important; /* Slightly darker white */
-    border: none !important;
+    border-color: #000 !important;
 }
 
-.quiz-item.completed-neutral:hover {
+.quiz-item-wrapper.completed-neutral:hover,
+.category-card .quiz-list .quiz-item-wrapper.completed-neutral:hover {
     background-color: #D5D5D5 !important; /* Slightly darker gray */
+    border-color: #000 !important;
+}
+
+.quiz-item.completed-perfect:hover,
+.quiz-item.completed-partial:hover,
+.quiz-item.in-progress:hover,
+.quiz-item.not-started:hover,
+.quiz-item.completed-neutral:hover {
+    background-color: transparent !important;
     border: none !important;
 }
 

@@ -5,7 +5,7 @@ export class BadgeService {
         this.apiService = apiService;
         this.cachedCategories = null;
         this.passSettings = {
-            defaultPercentage: 70,
+            defaultPercentage: null,
             quizPercentages: {}
         };
         // Define badge image mapping - only for quizzes that actually exist in DEFAULT_QUIZ_CATEGORIES
@@ -80,11 +80,11 @@ export class BadgeService {
     async loadPassSettings() {
         try {
             const response = await this.apiService.getQuizPassSettings();
-            if (response?.success && response.data) {
+            if (response?.success && response.data && response.source !== 'defaults') {
                 this.passSettings = {
                     defaultPercentage: typeof response.data.defaultPercentage === 'number'
                         ? response.data.defaultPercentage
-                        : 70,
+                        : null,
                     quizPercentages: response.data.quizPercentages || {}
                 };
                 return;
@@ -93,7 +93,7 @@ export class BadgeService {
             console.warn('[Badges] Failed to load pass settings, using defaults:', error);
         }
         this.passSettings = {
-            defaultPercentage: 70,
+            defaultPercentage: null,
             quizPercentages: {}
         };
     }
@@ -106,7 +106,7 @@ export class BadgeService {
         }
         return typeof this.passSettings?.defaultPercentage === 'number'
             ? this.passSettings.defaultPercentage
-            : 70;
+            : null;
     }
 
     async getUserBadges() {
@@ -192,7 +192,9 @@ export class BadgeService {
                 }
                 
                 // Badge is earned only if completed all questions AND achieved configured pass score
-                const isCompleted = hasCompletedAllQuestions && scorePercentage >= passPercentageForQuiz;
+                const isCompleted = hasCompletedAllQuestions
+                    && typeof passPercentageForQuiz === 'number'
+                    && scorePercentage >= passPercentageForQuiz;
 
                 // Determine the badge image path based on quiz type
                 let imagePath;
@@ -223,7 +225,9 @@ export class BadgeService {
                 return {
                     id: `quiz-${quizId}`,
                     name: `${this.formatQuizName(quizId)} Master`,
-                    description: `Complete the ${this.formatQuizName(quizId)} quiz with ${passPercentageForQuiz}%+ score`,
+                    description: typeof passPercentageForQuiz === 'number'
+                        ? `Complete the ${this.formatQuizName(quizId)} quiz with ${passPercentageForQuiz}%+ score`
+                        : `Complete the ${this.formatQuizName(quizId)} quiz at the configured pass percentage`,
                     icon: 'fa-solid fa-check-circle',
                     earned: isCompleted,
                     completionDate: isCompleted ? (progress.lastUpdated || progress.completedAt || new Date().toISOString()) : null,
@@ -436,13 +440,17 @@ export class BadgeService {
             }
             
             // Badge is earned only if completed all questions AND achieved configured pass score
-            const isCompleted = hasCompletedAllQuestions && scorePercentage >= passPercentageForQuiz;
+            const isCompleted = hasCompletedAllQuestions
+                && typeof passPercentageForQuiz === 'number'
+                && scorePercentage >= passPercentageForQuiz;
             const completionDate = isCompleted ? (quizResult?.completedAt || progress?.completedAt || null) : null;
 
             quizCompletionBadges.push({
                 id: `quiz-${quiz.id}`,
                 name: `${quiz.name} Master`,
-                description: `Complete the ${quiz.name} quiz with ${passPercentageForQuiz}%+ score`,
+                description: typeof passPercentageForQuiz === 'number'
+                    ? `Complete the ${quiz.name} quiz with ${passPercentageForQuiz}%+ score`
+                    : `Complete the ${quiz.name} quiz at the configured pass percentage`,
                 icon: 'fa-solid fa-check-circle',
                 earned: isCompleted,
                 completionDate: completionDate,
@@ -459,14 +467,6 @@ export class BadgeService {
 
     // Helper function to format quiz names
     formatQuizName(quizId) {
-        // Special case for CMS Testing display name only
-        if (quizId.toLowerCase() === 'cms-testing') {
-            return 'CMS Testing (CRUD)';
-        }
-        
-        return quizId
-            .split(/[-_]/) // Split on either hyphen or underscore
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
+        return formatQuizDisplayName(quizId);
     }
 } 

@@ -930,11 +930,11 @@ router.get('/users/:username/quiz-questions/:quizName', auth, async (req, res) =
                 const timedOut = record.timedOut === true || selectedAnswer.isTimeout === true;
                 let isPassed = false;
                 if (!timedOut) {
-                    if (typeof record.isCorrect === 'boolean') {
-                        isPassed = record.isCorrect;
-                    } else if (selectedAnswer.isCorrect === true) {
+                    if (correctAnswer && selectedAnswer.text && selectedAnswer.text === correctAnswer.text) {
                         isPassed = true;
-                    } else if (correctAnswer && selectedAnswer.text && selectedAnswer.text === correctAnswer.text) {
+                    } else if (!correctAnswer && typeof record.isCorrect === 'boolean') {
+                        isPassed = record.isCorrect;
+                    } else if (!correctAnswer && selectedAnswer.isCorrect === true) {
                         isPassed = true;
                     }
                 }

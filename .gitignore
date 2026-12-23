@@ -45,6 +45,8 @@ qa-learning-hub-enhancements.docx
 
 # Local review notes and internal quiz harness
 docs/learning-hub-review-log.md
+docs/learning-hub-review-completed.md
+docs/learning-hub-review-todo.md
 frontend/pages/test-quiz.html
 frontend/quizzes/test-quiz.js
 frontend/data/test-scenarios.js

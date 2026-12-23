@@ -2,6 +2,7 @@ import { QuizUser } from './QuizUser.js';
 import { APIService } from './api-service.js';
 import { QuizProgressService } from './services/QuizProgressService.js';
 import { QUIZ_CATEGORIES } from './quiz-list.js';
+import { formatQuizDisplayName } from './quiz-catalog.js';
 
 const TIMEOUT_OUTCOME = 'You ran out of time. This question is marked as incorrect.';
 const SUCCESS_OUTCOME_PATTERN = /^(Perfect|Excellent|Correct)!/i;
@@ -835,25 +836,11 @@ export class BaseQuiz {
      * Formats quiz name for display (capitalizes and removes dashes)
      */
     formatQuizName(name) {
-        if (!name) return 'Quiz';
-        
-        // Special cases for specific quiz names
-        const specialCases = {
-            'cms-testing': 'CMS Testing (CRUD)',
-            'non-functional': 'Non-Functional Testing',
-            'content-copy': 'Content Copy Testing',
-            'email-testing': 'Email Testing',
-            'automation-interview': 'Automation Interview',
-            'functional-interview': 'Functional Interview'
-        };
-        
-        if (specialCases[name.toLowerCase()]) {
-            return specialCases[name.toLowerCase()];
+        if (this.config?.quizTitle) {
+            return this.config.quizTitle;
         }
-        
-        return name.split('-')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
+        if (!name) return 'Quiz';
+        return formatQuizDisplayName(name);
     }
     
     /**
@@ -1726,13 +1713,17 @@ export class BaseQuiz {
         if (!item || item.timedOut === true || item.selectedAnswer?.isTimeout === true) {
             return false;
         }
+        const correctOption = this.getCorrectOption(item.scenario);
+        if (correctOption) {
+            return this.isSameOption(item.selectedAnswer, correctOption);
+        }
         if (typeof item.isCorrect === 'boolean') {
             return item.isCorrect;
         }
         if (typeof item.selectedAnswer?.isCorrect === 'boolean') {
             return item.selectedAnswer.isCorrect === true;
         }
-        return this.isSameOption(item.selectedAnswer, this.getCorrectOption(item.scenario));
+        return false;
     }
 
     getTimeoutOutcome() {
@@ -2553,17 +2544,11 @@ export class BaseQuiz {
      * @returns {string} Formatted quiz name
      */
     formatQuizName(quizName) {
-        if (!quizName) return '';
-        
-        // Special case for CMS Testing display name only
-        if (quizName.toLowerCase() === 'cms-testing') {
-            return 'CMS Testing (CRUD)';
+        if (this.config?.quizTitle) {
+            return this.config.quizTitle;
         }
-        
-        return quizName
-            .split('-')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
+        if (!quizName) return '';
+        return formatQuizDisplayName(quizName);
     }
     
     /**

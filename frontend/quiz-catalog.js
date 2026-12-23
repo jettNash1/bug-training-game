@@ -208,13 +208,43 @@ export async function getQuizCategories(apiService) {
     return catalogToMap(catalog);
 }
 
+export const QUIZ_DISPLAY_NAMES = {
+    'tester-mindset': 'Tester Mindset & Critical Thinking',
+    communication: 'Communication in Testing',
+    'time-management': 'Time Management in Testing',
+    'test-types-tricks': 'Test Types & Testing Tricks',
+    'build-verification': 'Build Verification Testing',
+    'sanity-smoke': 'Sanity & Smoke Testing',
+    'locale-testing': 'Localization Testing',
+    exploratory: 'Exploratory Testing',
+    'standard-script-testing': 'Standard Script Testing',
+    'fully-scripted': 'Fully Scripted Testing',
+    'non-functional': 'Non-Functional Testing',
+    'issue-verification': 'Issue Verification & Validation',
+    'raising-tickets': 'Raising Tickets & Issue Management',
+    reports: 'Test Reporting & Documentation',
+    'script-metrics-troubleshooting': 'Script Metrics & Troubleshooting',
+    'test-support': 'Test Support & Collaboration',
+    'ticket-template': 'Ticket Templates & Documentation',
+    'risk-analysis': 'Risk Analysis in Testing',
+    'risk-management': 'Risk Management in Testing',
+    'issue-tracking-tools': 'Issue Tracking Tools & Systems',
+    'cms-testing': 'CMS Testing (CRUD Operations)',
+    'email-testing': 'Email Testing & Validation',
+    'content-copy': 'Content Copy Testing',
+    'automation-interview': 'Automation Testing Interview',
+    'functional-interview': 'Functional Testing Interview',
+    initiative: 'Initiative in Testing'
+};
+
 export function formatQuizDisplayName(quizId) {
     if (!quizId) {
         return '';
     }
 
-    if (quizId.toLowerCase() === 'cms-testing') {
-        return 'CMS Testing (CRUD)';
+    const normalizedQuizId = String(quizId).toLowerCase();
+    if (QUIZ_DISPLAY_NAMES[normalizedQuizId]) {
+        return QUIZ_DISPLAY_NAMES[normalizedQuizId];
     }
 
     return String(quizId)

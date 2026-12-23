@@ -6,6 +6,7 @@
     "start": "NODE_ENV=production node backend/server.js",
     "dev": "nodemon backend/server.js",
     "test": "jest --watchAll --verbose",
+    "recalculate-history": "node backend/scripts/recalculate-historical-results.js",
     "build": "npm install && mkdir -p build && cp -r frontend/* build/ && cp -r backend build/",
     "postbuild": "cd build && npm install --production"
   },

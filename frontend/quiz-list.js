@@ -3,6 +3,7 @@ import { QuizProgressService } from './services/QuizProgressService.js';
 import {
     DEFAULT_QUIZ_CATEGORIES,
     catalogToMap,
+    formatQuizDisplayName,
     getQuizCategories,
     normalizeCatalogPayload,
     setCachedCatalog
@@ -177,14 +178,7 @@ export class QuizList {
     }
 
     formatQuizName(name) {
-        // Special case for CMS Testing display name only
-        if (name.toLowerCase() === 'cms-testing') {
-            return 'CMS Testing (CRUD)';
-        }
-        
-        return name.split('-')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
+        return formatQuizDisplayName(name);
     }
 
     getQuizDescription(quizName) {
