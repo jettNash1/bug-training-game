@@ -677,6 +677,33 @@
     box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3), 0 0 0 3px rgba(40, 167, 69, 0.2);
 }
 
+.start-quiz-button:disabled,
+.start-quiz-button.completed-quiz {
+    background: #adb5bd;
+    color: #f8f9fa;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+.start-quiz-button:disabled:hover,
+.start-quiz-button.completed-quiz:hover,
+.start-quiz-button:disabled:active,
+.start-quiz-button.completed-quiz:active {
+    background: #adb5bd;
+    transform: none;
+    box-shadow: none;
+}
+
+.quiz-completed-reset-message {
+    margin: 0;
+    max-width: 28rem;
+    color: #495057;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
 .cancel-link {
     color: #6c757d;
     text-decoration: none;

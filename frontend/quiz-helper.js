@@ -694,10 +694,18 @@ export class BaseQuiz {
         const nextQuestionNumber = Math.min(questionsCompleted + 1, this.totalQuestions);
         
         // Determine button text and additional info based on progress
+<<<<<<< Updated upstream
         const buttonText = quizCompleted ? 'View Results' : (hasProgress ? 'Continue Quiz' : 'Start Quiz');
         const buttonAriaLabel = quizCompleted
             ? `View results for the ${quizTitle} quiz`
             : (hasProgress ? `Continue the ${quizTitle} quiz from question ${nextQuestionNumber}` : `Start the ${quizTitle} quiz`);
+=======
+        const buttonText = hasProgress ? 'Continue Quiz' : 'Start Quiz';
+        const buttonAriaLabel = quizCompleted
+            ? `${quizTitle} quiz is already completed. Contact your PM or an admin user if you need it reset.`
+            : (hasProgress ? `Continue the ${quizTitle} quiz from question ${nextQuestionNumber}` : `Start the ${quizTitle} quiz`);
+        const completedResetMessage = 'If you need this quiz reset, contact your PM or an admin user.';
+>>>>>>> Stashed changes
         
         // Create progress info HTML if there's existing progress
         const progressInfoHTML = hasProgress ? `
@@ -705,6 +713,9 @@ export class BaseQuiz {
                 <span class="detail-icon">✓</span>
                 <span><strong>Progress:</strong> ${questionsCompleted}/${this.totalQuestions} questions completed</span>
             </div>
+        ` : '';
+        const completedMessageHTML = quizCompleted ? `
+            <p class="quiz-completed-reset-message" role="status">${completedResetMessage}</p>
         ` : '';
         
         // Populate intro screen content
@@ -737,9 +748,10 @@ export class BaseQuiz {
                     </div>
                 </div>
                 <div class="intro-actions">
-                    <button id="start-quiz-btn" class="start-quiz-button ${hasProgress ? 'continue-quiz' : ''}" tabindex="0" aria-label="${buttonAriaLabel}">
+                    <button id="start-quiz-btn" class="start-quiz-button ${hasProgress && !quizCompleted ? 'continue-quiz' : ''} ${quizCompleted ? 'completed-quiz' : ''}" tabindex="${quizCompleted ? '-1' : '0'}" aria-label="${buttonAriaLabel}" ${quizCompleted ? 'disabled aria-disabled="true"' : ''}>
                         ${buttonText}
                     </button>
+                    ${completedMessageHTML}
                     <a href="../index.html" class="cancel-link" tabindex="0" aria-label="Go back to quiz selection">
                         ← Back to Hub
                     </a>
@@ -755,7 +767,7 @@ export class BaseQuiz {
         
         // Add event listener for start button
         const startButton = document.getElementById('start-quiz-btn');
-        if (startButton) {
+        if (startButton && !quizCompleted) {
             startButton.addEventListener('click', () => this.handleStartQuizClick());
             startButton.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -766,8 +778,13 @@ export class BaseQuiz {
         }
         
         // Focus on the start button for accessibility
-        if (startButton) {
+        if (startButton && !quizCompleted) {
             setTimeout(() => startButton.focus(), 100);
+        } else if (quizCompleted) {
+            const backLink = introScreen.querySelector('.cancel-link');
+            if (backLink) {
+                setTimeout(() => backLink.focus(), 100);
+            }
         }
     }
     
@@ -781,6 +798,12 @@ export class BaseQuiz {
             questionHistoryLength: this.player?.questionHistory?.length,
             experience: this.player?.experience
         });
+
+        const questionsCompleted = this.player?.questionHistory?.length || 0;
+        if (questionsCompleted >= this.totalQuestions) {
+            console.log('[Quiz] Completed quiz cannot be restarted from the intro page');
+            return;
+        }
         
         // Hide intro screen
         const introScreen = document.getElementById('intro-screen');
