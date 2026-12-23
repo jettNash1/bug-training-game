@@ -121,49 +121,17 @@ export class IssueTrackingToolsQuiz extends BaseQuiz {
     
     // Calculate the score percentage
     calculateScorePercentage() {
-        const correctAnswers = this.player.questionHistory.filter(q => 
-            q.selectedAnswer && q.isCorrect
-        ).length;
+        const correctAnswers = this.player.questionHistory.filter(q => this.isHistoryItemCorrect(q)).length;
         return Math.round((correctAnswers / Math.max(1, this.player.questionHistory.length)) * 100);
     }
 
     // Wait for timer settings to be loaded before starting the game
     async startGameWhenReady() {
-        console.log('[IssueTrackingToolsQuiz] Waiting for timer settings to be loaded...');
-        
-        let attempts = 0;
-        const maxAttempts = 50; // 5 seconds max wait
-        
-        const checkTimerSettings = () => {
-            attempts++;
-            console.log(`[IssueTrackingToolsQuiz] Check attempt ${attempts}, timePerQuestion: ${this.timePerQuestion}`);
-            
-            // Check if timer settings have been loaded (either from API or default)
-            if (this.timePerQuestion !== undefined && this.timePerQuestion !== null) {
-                console.log(`[IssueTrackingToolsQuiz] Timer settings loaded: ${this.timePerQuestion}s per question`);
-                
-                // Add page unload handler for timer persistence
-                this.addPageUnloadHandler();
-                
-                this.startGame();
-                return;
-            }
-            
-            if (attempts >= maxAttempts) {
-                console.warn('[IssueTrackingToolsQuiz] Timer settings not loaded after maximum attempts, using BaseQuiz value');
-                
-                // Add page unload handler for timer persistence
-                this.addPageUnloadHandler();
-                
-                this.startGame();
-                return;
-            }
-            
-            // Wait and check again
-            setTimeout(checkTimerSettings, 100);
-        };
-        
-        checkTimerSettings();
+        await this.waitForSettings();
+        if (typeof this.addPageUnloadHandler === 'function') {
+            this.addPageUnloadHandler();
+        }
+        this.startGame();
     }
 
     // Add handler to save timer state when user leaves the page
@@ -417,24 +385,7 @@ export class IssueTrackingToolsQuiz extends BaseQuiz {
             descriptionElement.textContent = scenario.description;
         }
 
-        // Update question progress
-        const questionProgress = document.getElementById('question-progress');
-        if (questionProgress) {
-            questionProgress.textContent = `Question: ${questionCount + 1}/15`;
-        }
-        
-        // Update level indicator
-        const levelIndicator = document.getElementById('level-indicator');
-        if (levelIndicator) {
-            levelIndicator.textContent = `Level: ${currentLevel}`;
-        }
-        
-        // Update progress bar
-        const progressFill = document.getElementById('progress-fill');
-        if (progressFill) {
-            const progressPercentage = (questionCount / 15) * 100;
-            progressFill.style.width = `${progressPercentage}%`;
-        }
+        this.updateHeaderProgress();
         
         // Display options with enhanced shuffling from BaseQuiz
         const optionsContainer = document.getElementById('options-container');
@@ -532,33 +483,17 @@ export class IssueTrackingToolsQuiz extends BaseQuiz {
             const scenario = currentScenarios[scenarioIndex];
             
             // Get the selected answer
-            const selectedAnswer = scenario.options[optionIndex];             // Add to player experience (no points if timed out)
-            if (!timedOut) {
-                this.player.experience += selectedAnswer.experience;
+            const selectedAnswer = scenario.options[optionIndex];
+            if (!timedOut && selectedAnswer) {
+                this.player.experience += selectedAnswer.experience || 0;
             }
 
-            // Find the correct answer (option with highest experience)
-            const correctAnswer = scenario.options.reduce((prev, current) => 
-                (prev.experience > current.experience) ? prev : current
-            );
-
-            // Mark selected answer as correct or incorrect
-            // If timed out, always mark as incorrect regardless of the randomly selected answer
-            if (timedOut) {
-                selectedAnswer.isCorrect = false;
-            } else {
-                selectedAnswer.isCorrect = selectedAnswer === correctAnswer;
-            }
-            
-            // Calculate time spent on this question
             const timeSpent = this.questionStartTime ? Date.now() - this.questionStartTime : null;
-
-            // Add to question history - use the LOCAL scenario variable, not this.currentScenario
-            this.player.questionHistory.push({
-                scenario: scenario,
-                selectedAnswer: selectedAnswer,
-                isCorrect: selectedAnswer.isCorrect,
-                timeSpent: timeSpent
+            const recordedAnswer = this.recordQuestionResult({
+                selectedAnswer,
+                scenario,
+                timedOut,
+                timeSpent
             });
 
             // Update experience (already done above, but ensure consistency)
@@ -577,7 +512,7 @@ export class IssueTrackingToolsQuiz extends BaseQuiz {
             }
 
             // Show outcome content
-            this.showOutcome(selectedAnswer);
+            this.showOutcome(recordedAnswer);
 
             // Save progress in background (non-blocking)
             this.saveProgress().catch(err => {
@@ -612,29 +547,7 @@ export class IssueTrackingToolsQuiz extends BaseQuiz {
 
     // Update progress display
     updateProgress() {
-        // Get current level and question count
-        const currentLevel = this.getCurrentLevel();
-        const totalAnswered = this.player.questionHistory.length;
-        const questionNumber = Math.min(totalAnswered + 1, 15);
-        
-        // Update level indicator
-        const levelIndicator = document.getElementById('level-indicator');
-        if (levelIndicator) {
-            levelIndicator.textContent = `Level: ${currentLevel}`;
-        }
-        
-        // Update question progress
-        const questionProgress = document.getElementById('question-progress');
-        if (questionProgress) {
-            questionProgress.textContent = `Question: ${questionNumber}/15`;
-        }
-        
-        // Update progress bar
-        const progressFill = document.getElementById('progress-fill');
-        if (progressFill) {
-            const progressPercentage = (totalAnswered / 15) * 100;
-            progressFill.style.width = `${progressPercentage}%`;
-        }
+        this.updateHeaderProgress();
     }
 
     // End the quiz

@@ -175,7 +175,7 @@ export const nonFunctionalScenarios = {
         {
             id: 7,
             level: 'Intermediate',
-            title: 'No-Functional Limitations',
+            title: 'Non-Functional Limitations',
             description: 'Which of the following is a limitation or disadvantage of non-functional testing?',
             options: [
                 {
@@ -185,7 +185,7 @@ export const nonFunctionalScenarios = {
                 },
                 {
                     text: 'Non-functional testing always requires specialised hardware',
-                    outcome: ' While some types of non-functional testing (like performance or compatibility testing) might benefit from specialised hardware or environments, not all non-functional testing requires it.',
+                    outcome: 'While some types of non-functional testing (like performance or compatibility testing) might benefit from specialised hardware or environments, not all non-functional testing requires it.',
                     experience: -15
                 },
                 {
@@ -195,7 +195,7 @@ export const nonFunctionalScenarios = {
                 },
                 {
                     text: 'Non-functional testing can only be performed after production release',
-                    outcome: ' Non-functional testing should be performed throughout the development lifecycle, not just after release. Early identification of non-functional issues can prevent costly rework later.',
+                    outcome: 'Non-functional testing should be performed throughout the development lifecycle, not just after release. Early identification of non-functional issues can prevent costly rework later.',
                     experience: -5
                 }
             ]
@@ -333,7 +333,7 @@ export const nonFunctionalScenarios = {
                 },
                 {
                     text: 'Manually add each selected test to the Non-Functional Tests tab',
-                    outcome: 'when a test is selected, it will auto-populate within the Non-Functional Tests tab. This happens automatically, not manually.',
+                    outcome: 'When a test is selected, it will auto-populate within the Non-Functional Tests tab. This happens automatically, not manually.',
                     experience: -10
                 },
                 {

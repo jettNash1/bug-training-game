@@ -80,7 +80,7 @@ export const functionalInterviewScenarios = {
                     },
                     {
                         text: 'Handle everything through chat channels for quick responses',
-                        outcome: 'Complex tasks often need richer communication and extensive detail that chat channels cant provide.',
+                        outcome: 'Complex tasks often need richer communication and extensive detail that chat channels can\'t provide.',
                         experience: -5,
                     }
                 ]

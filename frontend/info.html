@@ -170,16 +170,21 @@
             <img src="assets/zoonou-logo-converted.svg" alt="Zoonou Logo" width="32" height="32">
             <h1>QA Learning Hub</h1>
         </div>
-        <div class="user-menu">
+        <div class="user-menu" role="navigation">
+            <div class="user-info" aria-live="polite">
+                <div class="username" id="headerUsername"></div>
+                <div class="user-role">Learner</div>
+            </div>
             <a href="info.html" class="info-button" aria-label="View system information and help">
                 <i class="fa-solid fa-info-circle"></i> Info
             </a>
             <a href="badges.html" class="badges-button" aria-label="View your earned badges">
                 <i class="fa-solid fa-award"></i> Badges
             </a>
-            <button class="logout-button" onclick="window.location.href='index.html'" aria-label="Back to Hub">
-                <i class="fa-solid fa-home"></i> Hub
-            </button>
+            <a href="index.html" class="profile-button" aria-label="View your profile">
+                <i class="fa-solid fa-user"></i> Profile
+            </a>
+            <button class="logout-button" onclick="localStorage.clear(); window.location.href='login.html';" aria-label="Logout">Logout</button>
         </div>
     </header>
 
@@ -221,16 +226,16 @@
                 <div class="color-example completed-partial">
                     <div class="color-indicator"></div>
                     <div>
-                        <strong>Completed (Below 80%)</strong><br>
-                        <small>Quiz finished but score under 80%</small>
+                        <strong>Completed (Below pass percentage)</strong><br>
+                        <small>Quiz finished but score is below the configured pass percentage</small>
                     </div>
                 </div>
                 
                 <div class="color-example completed-perfect">
                     <div class="color-indicator"></div>
                     <div>
-                        <strong>Completed (80% or Higher)</strong><br>
-                        <small>Quiz passed with excellent score!</small>
+                        <strong>Completed (Pass percentage or higher)</strong><br>
+                        <small>Quiz passed against the configured pass percentage</small>
                     </div>
                 </div>
             </div>
@@ -238,9 +243,8 @@
             <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-top: 1rem; border-left: 4px solid #17a2b8;">
                 <h4 style="margin: 0 0 0.5rem 0; color: #2c3e50;"><i class="fa-solid fa-info-circle"></i> Note About Quiz Status</h4>
                 <p style="margin: 0; font-size: 0.9rem; color: #6c757d;">
-                    Depending on your system configuration, you may see either detailed pass/fail status (green/orange) 
-                    or a neutral "Completed" status (gray) for finished quizzes. The neutral status helps maintain 
-                    privacy while still showing your progress.
+                    Homepage completed cards show either pass/fail colours or a neutral Completed state, depending on the admin setting <strong>Show Pass/Fail Status</strong>.
+                    When that setting is off, finished quizzes use the grey Completed style.
                 </p>
             </div>
         </div>
@@ -273,11 +277,11 @@
                     </div>
                     <div class="icon-text">
                         <i class="fa-solid fa-trophy"></i>
-                        <span><strong>80% or higher</strong> is considered passing</span>
+                        <span>The pass percentage comes from admin settings and may vary by quiz</span>
                     </div>
                     <div class="icon-text">
                         <i class="fa-solid fa-redo"></i>
-                        <span>You can retake quizzes to improve your score</span>
+                        <span>End-of-quiz results depend on <strong>Show End Results</strong>. You can retake quizzes to improve your score</span>
                     </div>
                 </div>
                 
@@ -316,7 +320,7 @@
                     </div>
                     <div class="icon-text">
                         <i class="fa-solid fa-bell"></i>
-                        <span>Timer shows in top-right during questions</span>
+                        <span>When a timer is enabled, it shows during questions. Quizzes can also be set to no time limit</span>
                     </div>
                 </div>
                 
@@ -363,7 +367,7 @@
                     <h3><i class="fa-solid fa-medal"></i> How to Earn Badges</h3>
                     <div class="icon-text">
                         <i class="fa-solid fa-target"></i>
-                        <span>Complete quizzes with <strong>80% or higher</strong> score</span>
+                        <span>Complete quizzes with a score at or above that quiz's configured pass percentage</span>
                     </div>
                     <div class="icon-text">
                         <i class="fa-solid fa-star"></i>
@@ -387,7 +391,7 @@
                     </div>
                     <div class="icon-text">
                         <i class="fa-solid fa-share"></i>
-                        <span>Share your achievements with others</span>
+                        <span>Badge progress is shown on the Badges page</span>
                     </div>
                 </div>
                 
@@ -434,15 +438,15 @@
                     <h3><i class="fa-solid fa-chart-line"></i> View Progress</h3>
                     <div class="icon-text">
                         <i class="fa-solid fa-tachometer-alt"></i>
-                        <span>See your <strong>overall completion</strong> percentage</span>
+                        <span>Profile currently shows your username, role, and password change</span>
                     </div>
                     <div class="icon-text">
                         <i class="fa-solid fa-list-check"></i>
-                        <span>Track quizzes completed, passed, and in progress</span>
+                        <span>Quiz progress is shown on the homepage and Badges page</span>
                     </div>
                     <div class="icon-text">
                         <i class="fa-solid fa-history"></i>
-                        <span>Monitor your learning journey over time</span>
+                        <span>Question feedback after each answer depends on <strong>Show Question Feedback</strong></span>
                     </div>
                 </div>
                 
@@ -498,7 +502,16 @@
     </main>
 
     <footer class="app-footer">
-        <p>&copy; 2024 Zoonou. All rights reserved.</p>
+        <p>&copy; 2027 Zoonou. All rights reserved.</p>
     </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const username = localStorage.getItem('username');
+            const usernameElement = document.getElementById('headerUsername');
+            if (username && usernameElement) {
+                usernameElement.textContent = username;
+            }
+        });
+    </script>
 </body>
 </html> 

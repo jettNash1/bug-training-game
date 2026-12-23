@@ -3,6 +3,9 @@ import { APIService } from './api-service.js';
 import { QuizProgressService } from './services/QuizProgressService.js';
 import { QUIZ_CATEGORIES } from './quiz-list.js';
 
+const TIMEOUT_OUTCOME = 'You ran out of time. This question is marked as incorrect.';
+const SUCCESS_OUTCOME_PATTERN = /^(Perfect|Excellent|Correct)!/i;
+
 export class BaseQuiz {
     constructor(config) {
         this.config = config;
@@ -10,6 +13,7 @@ export class BaseQuiz {
         // Pass threshold is centrally configured by admin settings (default 70).
         // Per-quiz hardcoded config values are intentionally ignored.
         this.passPercentage = 70;
+        this.settingsReady = null;
         // Many quiz implementations pass `maxXP` in their config; without this,
         // score calculation divides by `undefined`, producing `NaN%` at the end.
         this.maxXP = (typeof config.maxXP === 'number' && Number.isFinite(config.maxXP)) ? config.maxXP : 300;
@@ -584,6 +588,8 @@ export class BaseQuiz {
         console.log('[BaseQuiz] Intro check - currentScenario:', currentScenario, 'questionHistory.length:', questionHistory.length);
         console.log('[BaseQuiz] questionHistory:', JSON.stringify(questionHistory.slice(0, 2))); // Log first 2 items
         
+        await this.waitForSettings();
+
         // Always show the introduction page, but with different button text based on progress
         const hasProgress = questionHistory.length > 0;
         console.log(`[BaseQuiz] hasProgress: ${hasProgress} (questionHistory.length = ${questionHistory.length})`);
@@ -684,11 +690,14 @@ export class BaseQuiz {
         
         // Get the actual question count from player state
         const questionsCompleted = this.player?.questionHistory?.length || 0;
-        const nextQuestionNumber = questionsCompleted + 1;
+        const quizCompleted = questionsCompleted >= this.totalQuestions;
+        const nextQuestionNumber = Math.min(questionsCompleted + 1, this.totalQuestions);
         
         // Determine button text and additional info based on progress
-        const buttonText = hasProgress ? 'Continue Quiz' : 'Start Quiz';
-        const buttonAriaLabel = hasProgress ? `Continue the ${quizTitle} quiz from question ${nextQuestionNumber}` : `Start the ${quizTitle} quiz`;
+        const buttonText = quizCompleted ? 'View Results' : (hasProgress ? 'Continue Quiz' : 'Start Quiz');
+        const buttonAriaLabel = quizCompleted
+            ? `View results for the ${quizTitle} quiz`
+            : (hasProgress ? `Continue the ${quizTitle} quiz from question ${nextQuestionNumber}` : `Start the ${quizTitle} quiz`);
         
         // Create progress info HTML if there's existing progress
         const progressInfoHTML = hasProgress ? `
@@ -738,6 +747,9 @@ export class BaseQuiz {
             </div>
         `;
         
+        // Keep the header counter and bar in sync with saved progress, including 15/15.
+        this.updateHeaderProgress();
+
         // Show intro screen
         introScreen.classList.remove('hidden');
         
@@ -1081,7 +1093,7 @@ export class BaseQuiz {
                     const answerData = item.selectedAnswer ? {
                         text: item.selectedAnswer.text ? item.selectedAnswer.text.substring(0, 50) : 'Answer',
                         experience: item.selectedAnswer.experience || 0,
-                        isCorrect: item.selectedAnswer.isCorrect || (item.selectedAnswer.experience > 0),
+                        isCorrect: this.isHistoryItemCorrect(item),
                         outcome: item.selectedAnswer.outcome ? item.selectedAnswer.outcome.substring(0, 100) : ''
                     } : { experience: 0, isCorrect: false };
                     // Return a slim record with only the essential data
@@ -1194,6 +1206,8 @@ export class BaseQuiz {
                 experience: this.player.experience,
                 questionHistory: this.player.questionHistory,
                 currentScenario: this.player.currentScenario,
+                questionsAnswered: this.player.questionHistory.length,
+                scorePercentage: this.calculateScore(),
                 status: status,
                 lastUpdated: new Date().toISOString()
             };
@@ -1660,7 +1674,7 @@ export class BaseQuiz {
             const totalAnswered = history.length;
             if (totalAnswered <= 0) return 0;
 
-            const correct = history.filter(q => q && q.isCorrect === true).length;
+            const correct = history.filter(q => this.isHistoryItemCorrect(q)).length;
             const pct = Math.round((correct / Math.max(1, totalAnswered)) * 100);
             return Math.min(100, Math.max(0, pct));
         } catch (e) {
@@ -1669,20 +1683,129 @@ export class BaseQuiz {
         }
     }
 
+    getCorrectOption(scenario) {
+        const options = Array.isArray(scenario?.options) ? scenario.options : [];
+        if (!options.length) return null;
+        return options.reduce((best, option) =>
+            (Number(option?.experience) > Number(best?.experience) ? option : best)
+        , options[0]);
+    }
+
+    isSameOption(selectedAnswer, correctOption) {
+        if (!selectedAnswer || !correctOption) return false;
+        if (selectedAnswer === correctOption) return true;
+        if (
+            selectedAnswer.originalIndex != null
+            && correctOption.originalIndex != null
+            && Number(selectedAnswer.originalIndex) === Number(correctOption.originalIndex)
+        ) {
+            return true;
+        }
+        const selectedText = String(selectedAnswer.text || '').trim();
+        const correctText = String(correctOption.text || '').trim();
+        return Boolean(selectedText && correctText && selectedText === correctText);
+    }
+
+    isHistoryItemCorrect(item) {
+        if (!item || item.timedOut === true || item.selectedAnswer?.isTimeout === true) {
+            return false;
+        }
+        if (typeof item.isCorrect === 'boolean') {
+            return item.isCorrect;
+        }
+        if (typeof item.selectedAnswer?.isCorrect === 'boolean') {
+            return item.selectedAnswer.isCorrect === true;
+        }
+        return this.isSameOption(item.selectedAnswer, this.getCorrectOption(item.scenario));
+    }
+
+    getTimeoutOutcome() {
+        return TIMEOUT_OUTCOME;
+    }
+
+    getReviewOutcome(item, isCorrect) {
+        if (item?.timedOut === true || item?.selectedAnswer?.isTimeout === true) {
+            return TIMEOUT_OUTCOME;
+        }
+        const outcome = item?.selectedAnswer?.outcome || item?.outcome || '';
+        if (!isCorrect && SUCCESS_OUTCOME_PATTERN.test(String(outcome).trim())) {
+            return 'This question was marked incorrect. A successful comment can appear if the timer expired and the selected option happened to be the right one.';
+        }
+        return outcome;
+    }
+
+    recordQuestionResult({ selectedAnswer, scenario, timedOut = false, timeSpent = null }) {
+        const recordedAnswer = {
+            text: selectedAnswer?.text || '',
+            outcome: timedOut ? TIMEOUT_OUTCOME : (selectedAnswer?.outcome || ''),
+            experience: timedOut ? 0 : (Number(selectedAnswer?.experience) || 0),
+            originalIndex: selectedAnswer?.originalIndex,
+            isCorrect: false,
+            isTimeout: Boolean(timedOut)
+        };
+        const correctOption = this.getCorrectOption(scenario);
+        recordedAnswer.isCorrect = !timedOut && this.isSameOption(selectedAnswer, correctOption);
+
+        this.player.questionHistory.push({
+            scenario,
+            selectedAnswer: recordedAnswer,
+            outcome: recordedAnswer.outcome,
+            experience: recordedAnswer.experience,
+            isCorrect: recordedAnswer.isCorrect,
+            timedOut: Boolean(timedOut),
+            timeSpent
+        });
+
+        return recordedAnswer;
+    }
+
+    updateHeaderProgress() {
+        const totalQuestions = this.totalQuestions || 15;
+        const questionsCompleted = this.player?.questionHistory?.length || 0;
+        const quizCompleted = questionsCompleted >= totalQuestions;
+        const questionNumber = quizCompleted ? totalQuestions : Math.min(questionsCompleted + 1, totalQuestions);
+        const progressPercentage = Math.min(100, (questionsCompleted / totalQuestions) * 100);
+
+        const questionProgress = document.getElementById('question-progress');
+        if (questionProgress) {
+            questionProgress.textContent = `Question: ${questionNumber}/${totalQuestions}`;
+        }
+
+        const progressFill = document.getElementById('progress-fill');
+        if (progressFill) {
+            progressFill.classList.add('progress-fill');
+            progressFill.style.width = `${progressPercentage}%`;
+        }
+
+        const levelIndicator = document.getElementById('level-indicator');
+        if (levelIndicator && typeof this.getCurrentLevel === 'function') {
+            levelIndicator.textContent = `Level: ${this.getCurrentLevel()}`;
+        }
+    }
+
     getPerformanceMessage(scorePercentage) {
         const thresholds = Array.isArray(this.config?.performanceThresholds)
             ? this.config.performanceThresholds
             : [];
+        const hasPassed = scorePercentage >= this.passPercentage;
+        const failMessage = thresholds.find(t => t?.threshold === 0)?.message
+            || 'Keep practicing and try again.';
 
-        if (!thresholds.length) {
-            return scorePercentage >= this.passPercentage
-                ? 'Great work — you passed!'
-                : 'Keep practicing and try again.';
+        if (!hasPassed) {
+            return failMessage;
         }
 
-        // Pick the first threshold where score >= threshold (thresholds are expected high→low)
-        const match = thresholds.find(t => typeof t?.threshold === 'number' && scorePercentage >= t.threshold);
-        return match?.message || (scorePercentage >= this.passPercentage ? 'Great work — you passed!' : 'Keep practicing and try again.');
+        if (!thresholds.length) {
+            return 'Great work — you passed!';
+        }
+
+        const match = thresholds.find(t =>
+            typeof t?.threshold === 'number'
+            && t.threshold >= this.passPercentage
+            && scorePercentage >= t.threshold
+            && t.threshold > 0
+        );
+        return match?.message || 'Great work — you passed!';
     }
 
     renderEndScreenDetails(scorePercentage) {
@@ -1701,9 +1824,9 @@ export class BaseQuiz {
                 reviewEl.innerHTML = '<div class="review-item">No answers recorded.</div>';
             } else {
                 reviewEl.innerHTML = history.map((q, i) => {
-                    const isCorrect = q?.isCorrect === true;
+                    const isCorrect = this.isHistoryItemCorrect(q);
                     const answerText = q?.selectedAnswer?.text || q?.selectedAnswer?.label || q?.selectedAnswer?.value || 'Answer';
-                    const outcome = q?.selectedAnswer?.outcome;
+                    const outcome = this.getReviewOutcome(q, isCorrect);
                     const outcomeHtml = outcome ? `<div class="review-outcome">${String(outcome)}</div>` : '';
                     return `
                         <div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">
@@ -1859,8 +1982,11 @@ export class BaseQuiz {
             if (this.outcomeScreen) this.outcomeScreen.classList.add('hidden');
             if (this.endScreen) this.endScreen.classList.remove('hidden');
 
-            // Hide the progress counter on final screen
-            const quizProgress = document.getElementById('quiz-progress');
+            // Keep the header progress accurate, then hide it on the final screen
+            this.updateHeaderProgress();
+            const quizProgress = document.getElementById('quiz-progress')
+                || document.querySelector('.quiz-progress')
+                || document.querySelector('.quiz-header-progress');
             if (quizProgress) {
                 quizProgress.style.display = 'none';
             }
@@ -2220,7 +2346,18 @@ export class BaseQuiz {
         }
     }
 
+    async waitForSettings() {
+        return this.initializeSettings();
+    }
+
     async initializeSettings() {
+        if (!this.settingsReady) {
+            this.settingsReady = this._initializeSettingsInternal();
+        }
+        return this.settingsReady;
+    }
+
+    async _initializeSettingsInternal() {
         // Make sure we have the quiz name set
         if (!this.quizName) {
             this.quizName = this.detectQuizNameFromPage();

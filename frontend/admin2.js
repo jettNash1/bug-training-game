@@ -4967,6 +4967,7 @@ export class Admin2Dashboard {
                             scenario: item.scenario?.description || '',
                             selectedAnswer: item.selectedAnswer?.text || 'No answer selected',
                             correctAnswer: correctAnswer || 'Correct answer not available',
+                            outcome: item.selectedAnswer?.outcome || item.outcome || '',
                             isCorrect: isPassed,
                             isTimedOut: isTimedOut
                         };
@@ -5128,7 +5129,8 @@ export class Admin2Dashboard {
                                             <th style="width: 5%;">#</th>
                                             <th style="width: 15%;">Status</th>
                                             <th style="width: 40%;">Question</th>
-                                            <th style="width: 40%;">Answer</th>
+                                            <th style="width: 25%;">Answer</th>
+                                            <th style="width: 15%;">Comment</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -5154,6 +5156,7 @@ export class Admin2Dashboard {
                                                             <strong>Correct:</strong> ${question.correctAnswer || 'Correct answer not available'}
                             </div>
                                                     </td>
+                                                    <td>${question.outcome || 'No comment stored'}</td>
                                                 </tr>
                                             `;
                                         }).join('')}
@@ -6776,11 +6779,15 @@ export class Admin2Dashboard {
 
     isCorrectQuestionResult(item) {
         if (!item) return false;
+        if (item.timedOut === true || item.isTimedOut === true || item.selectedAnswer?.isTimeout === true) {
+            return false;
+        }
         if (item.status === 'passed' || item.isCorrect === true) return true;
-        if (item.status === 'failed' || item.isCorrect === false) return false;
+        if (item.status === 'failed' || item.status === 'timeout' || item.isCorrect === false) return false;
 
-        const experience = Number(item.selectedAnswer?.experience ?? item.experience ?? 0);
-        return experience > 0;
+        const selectedText = item.selectedAnswer?.text || '';
+        const correctText = item.correctAnswer?.text || '';
+        return Boolean(selectedText && correctText && selectedText === correctText);
     }
 
     countCorrectAnswers(questionHistory) {

@@ -1248,7 +1248,7 @@ export class APIService {
                     if (progress.score !== undefined && typeof progress.score === 'number') {
                         scorePercentage = progress.score;
                     } else if (progress.questionHistory && progress.questionHistory.length > 0) {
-                        const correctAnswers = progress.questionHistory.filter(q => q.isCorrect).length;
+                        const correctAnswers = progress.questionHistory.filter(q => q && q.timedOut !== true && q.selectedAnswer?.isTimeout !== true && q.isCorrect === true).length;
                         scorePercentage = (correctAnswers / progress.questionHistory.length) * 100;
                     } else if (progress.correctAnswers !== undefined && progress.totalQuestions !== undefined) {
                         scorePercentage = (progress.correctAnswers / progress.totalQuestions) * 100;
