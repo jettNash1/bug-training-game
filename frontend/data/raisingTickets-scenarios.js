@@ -74,7 +74,7 @@ export const raisingTicketsScenarios = {
                         experience: -10
                     },
                     {
-                        text: 'The tester\'s opinion on how the behaviour of the feature or process should perform',
+                        text: 'The testers opinion on how the behaviour of the feature or process should perform',
                         outcome: 'Whilst in some cases this may be of benefit, any behaviour of the expected outcome should come from client documentation.',
                         experience: -5
                     },
@@ -288,18 +288,18 @@ export const raisingTicketsScenarios = {
                 description: 'Which one of the following issue summaries resemble the correct Zoonou approach to writing tickets?',
                 options: [
                     {
-                        text: 'The app crashes immediately after selecting a photo to upload as a profile picture. The expected result is that the app does not crash.',
-                        outcome: 'Adding formal observed/expected statements is against the Zoonou approach. State the issue directly.',
+                        text: 'It has been observed that the app crashes immediately after selecting a photo to upload as a profile picture. \n It is expected that the app does not crash',
+                        outcome: 'Both \'It has been observed\' and \'It is expected that the app does not crash\' are strictly against the Zoonou approach.',
                         experience: -10,
                     },
                     {
-                        text: 'The app crashes after selecting a photo.',
-                        outcome: 'This summary could use more information about the steps and behaviour needed to reproduce the issue.',
+                        text: 'The app crashes immediately after selecting a photo to upload as a profile picture \n It is expected that the app does not crash',
+                        outcome: 'This summary could use more information and the expected outcome section needs adjustment to meet the Zoonou approach.',
                         experience: -5
                     },
                     {
-                        text: 'When uploading a photo to set as a profile picture, the application crashes immediately after the image is selected. The expected result is that the app does not crash.',
-                        outcome: 'Whilst this summary is still to the point, the separate expected-result statement needs to be removed to meet the Zoonou approach.',
+                        text: 'When uploading a photo to set as a profile picture, the application crashes immediately after the image is selected. \n It is expected that the app does not crash',
+                        outcome: 'Whilst not strictly following the Zoonou approach, this summary is still to the point, the \'It is expected that the app does not crash\' needs to be adjusted.',
                         experience: 0
                     },
                     {

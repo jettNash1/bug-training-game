@@ -74,13 +74,13 @@ export const CMSTestingScenarios = {
                         experience: -10
                     },
                     {
-                        text: 'Skim-read the documentation submitted by the client to keep in line with any time constraints',
+                        text: 'Skim read submitted documentation submitted by the client to keep in line with any time constraints',
                         outcome: 'Documentation must be carefully reviewed as this provides crucial context to the project.',
                         experience: -5
                     },
                     {
                         text: 'Test all features with an approach based on tester preference.',
-                        outcome: 'A structured approach is required as some areas and functionality may not yet be in a "Development Complete" state.',
+                        outcome: 'A structured approach is required as some areas and functionality may yet not be in a "Development Complete" state.',
                         experience: 0
                     }
                 ]

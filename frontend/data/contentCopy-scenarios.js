@@ -192,7 +192,7 @@ export const contentCopyScenarios = {
                     },
                     {
                         text: 'Only when comparing against a design document',
-                        outcome: 'These types of issues can be raised even without comparing against design documents.',
+                        outcome: 'These type of issues can be raised even without comparing against design documents.',
                         experience: 0
                     }
                 ]
@@ -292,13 +292,13 @@ export const contentCopyScenarios = {
                 description: 'When comparing Android and iOS versions of an application, what should testers look for?',
                 options: [
                     {
-                        text: 'Different operating system versions must be observed for inconsistencies',
+                        text: 'Different operating system versions must be observed for inconsitencies',
                         outcome: 'This is a technical consideration, not a content concern.',
                         experience: -10
                     },
                     {
                         text: 'Consistent user experience across all supported platforms',
-                        outcome: 'Correct! Content testing should specifically address platform consistency.',
+                        outcome: 'Correct! Content testing should specifically addresses platform consistency.',
                         experience: 20
                     },
                     {

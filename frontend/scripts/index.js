@@ -470,7 +470,7 @@ class IndexPage {
                     // Calculate score from question history if available (most accurate)
                     const questionHistory = progress?.questionHistory || result?.questionHistory;
                     if (questionHistory && Array.isArray(questionHistory) && questionHistory.length > 0) {
-                        const correctAnswers = questionHistory.filter(q => q && q.timedOut !== true && q.selectedAnswer?.isTimeout !== true && q.isCorrect === true).length;
+                        const correctAnswers = questionHistory.filter(q => q.isCorrect).length;
                         const calculatedScore = Math.round((correctAnswers / questionHistory.length) * 100);
                         
                         // Use calculated score if it's more accurate than stored values

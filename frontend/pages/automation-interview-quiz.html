@@ -83,14 +83,11 @@
             <img src="../assets/zoonou-logo-converted.svg" alt="Zoonou Logo" width="32" height="32">
             <h1>QA Learning Hub </h1>
         </div>
-                <div class="user-menu" role="navigation">
+        <div class="user-menu">
             <div class="user-info">
                 <div class="username" id="headerUsername"></div>
                 <div class="user-role">Learner</div>
             </div>
-            <a href="../info.html" class="info-button" aria-label="View system information and help">Info</a>
-            <a href="../badges.html" class="badges-button" aria-label="View your earned badges">Badges</a>
-            <a href="../index.html" class="profile-button" aria-label="View your profile">Profile</a>
             <button class="logout-button" onclick="handleLogout()">Logout</button>
         </div>
     </header>
@@ -98,12 +95,12 @@
     <div class="quiz-container">
         <div class="quiz-header">
             <a href="../index.html" class="back-link">← Back to Hub</a>
-            <div class="quiz-progress" id="quiz-progress">
+            <div class="quiz-progress">
                 <div class="level-info">
                     <span id="level-indicator">Level: Basic</span>
                 </div>
                 <div class="progress-bar">
-                    <div id="progress-fill" class="progress-fill"></div>
+                    <div id="progress-fill"></div>
                 </div>
                 <div id="question-progress" class="question-counter">Question: 0/15</div>
             </div>

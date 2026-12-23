@@ -7,21 +7,6 @@ const auth = require('../middleware/auth');
 const bcrypt = require('bcryptjs');
 const { getOrCreateCatalog } = require('../utils/quiz-catalog');
 
-function isHistoryItemCorrect(item) {
-    if (!item || item.timedOut === true || item.selectedAnswer?.isTimeout === true) {
-        return false;
-    }
-    return item.isCorrect === true;
-}
-
-function calculateScoreFromHistory(questionHistory) {
-    if (!Array.isArray(questionHistory) || questionHistory.length === 0) {
-        return 0;
-    }
-    const correct = questionHistory.filter(isHistoryItemCorrect).length;
-    return Math.round((correct / questionHistory.length) * 100);
-}
-
 // Register new user
 router.post('/register', async (req, res) => {
     console.log('Register attempt:', { 
@@ -317,12 +302,17 @@ router.post('/quiz-progress', auth, async (req, res) => {
             scorePercentage: typeof progress.scorePercentage === 'number' ? progress.scorePercentage : 0,
             lastUpdated: lastUpdated.toISOString() // Store as ISO string for consistency
         };
-
-        if (updatedProgress.questionHistory.length > 0) {
-            updatedProgress.scorePercentage = calculateScoreFromHistory(updatedProgress.questionHistory);
-        }
         
         console.log(`[DEBUG] Processed progress:`, updatedProgress);
+
+        // Check if this is a completed quiz (15 questions) with max experience (300)
+        if (updatedProgress.questionsAnswered >= 15 && updatedProgress.experience >= 300) {
+            console.log(`[DEBUG] Quiz appears to be completed with perfect score`);
+            // Force status to completed and score to 100%
+            updatedProgress.status = 'completed';
+            updatedProgress.scorePercentage = 100;
+            console.log(`[DEBUG] Updated status to ${updatedProgress.status} and scorePercentage to ${updatedProgress.scorePercentage}`);
+        }
 
         // Update quiz progress
         user.quizProgress.set(quizName, updatedProgress);
@@ -335,7 +325,7 @@ router.post('/quiz-progress', auth, async (req, res) => {
             // Create a new quiz result object with only the fields we want
             user.quizResults[existingResultIndex] = {
                 quizName,
-                score: updatedProgress.scorePercentage,
+                score: updatedProgress.scorePercentage || Math.round((updatedProgress.experience / 300) * 100), // Use scorePercentage if available
                 experience: updatedProgress.experience,
                 questionHistory: updatedProgress.questionHistory,
                 questionsAnswered: updatedProgress.questionsAnswered,
@@ -389,20 +379,30 @@ router.get('/quiz-progress/:quizName', auth, async (req, res) => {
         const progress = user.quizProgress ? user.quizProgress.get(quizName) : null;
         console.log(`[DEBUG] Raw progress from database:`, progress);
         
-        const history = Array.isArray(progress?.questionHistory) ? progress.questionHistory : [];
-        const computedScore = history.length > 0
-            ? calculateScoreFromHistory(history)
-            : (typeof progress?.scorePercentage === 'number' ? progress.scorePercentage : 0);
-
+        // Special case: If the quiz has been completed (15 questions) with full experience (300)
+        // but doesn't have the correct status or scorePercentage, fix it
+        if (progress && progress.questionsAnswered >= 15 && progress.experience >= 300 && 
+            (progress.status !== 'completed' || progress.scorePercentage !== 100)) {
+            console.log(`[DEBUG] Found completed quiz with incorrect status/score. Fixing...`);
+            
+            // Update the progress in the database
+            progress.status = 'completed';
+            progress.scorePercentage = 100;
+            user.quizProgress.set(quizName, progress);
+            await user.save();
+            
+            console.log(`[DEBUG] Updated quiz progress with correct status and score`);
+        }
+        
         // If no progress exists, return a default structure
         const responseData = progress ? {
             // Ensure consistent types and data structure with POST route
             experience: parseInt(progress.experience || 0, 10),
-            questionHistory: history,
+            questionHistory: Array.isArray(progress.questionHistory) ? progress.questionHistory : [],
             questionsAnswered: parseInt(progress.questionsAnswered || progress.questionHistory?.length || 0, 10),
             currentScenario: parseInt(progress.currentScenario || 0, 10),
             status: progress.status || 'not-started',
-            scorePercentage: computedScore,
+            scorePercentage: typeof progress.scorePercentage === 'number' ? progress.scorePercentage : 0,
             lastUpdated: progress.lastUpdated || new Date().toISOString()
         } : {
             experience: 0,

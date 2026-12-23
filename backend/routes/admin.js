@@ -504,7 +504,7 @@ router.post('/users/:username/quiz-progress/:quizName/reset', auth, async (req, 
             if (!progress) return { score: null, completedAt: null };
             const qh = Array.isArray(progress.questionHistory) ? progress.questionHistory : [];
             if (qh.length > 0) {
-                const correct = qh.filter(q => q && q.timedOut !== true && q.selectedAnswer?.isTimeout !== true && q.isCorrect === true).length;
+                const correct = qh.filter(q => q && q.isCorrect).length;
                 const pct = Math.round((correct / qh.length) * 100);
                 return { score: pct, completedAt: progress.lastUpdated || new Date() };
             }
@@ -756,7 +756,7 @@ router.post('/users/:username/quiz-scores/reset', auth, async (req, res) => {
             if (progress) {
                 const qh = Array.isArray(progress.questionHistory) ? progress.questionHistory : [];
                 if (qh.length > 0) {
-                    const correct = qh.filter(q => q && q.timedOut !== true && q.selectedAnswer?.isTimeout !== true && q.isCorrect === true).length;
+                    const correct = qh.filter(q => q && q.isCorrect).length;
                     const pct = Math.round((correct / qh.length) * 100);
                     console.log(`[Previous Score Capture - Score Reset] Computed from question history for ${quizName}:`, { score: pct });
                     user.addPreviousScore(quizName, pct, progress.lastUpdated || new Date());
@@ -927,23 +927,6 @@ router.get('/users/:username/quiz-questions/:quizName', auth, async (req, res) =
                     );
                 }
 
-                const timedOut = record.timedOut === true || selectedAnswer.isTimeout === true;
-                let isPassed = false;
-                if (!timedOut) {
-                    if (typeof record.isCorrect === 'boolean') {
-                        isPassed = record.isCorrect;
-                    } else if (selectedAnswer.isCorrect === true) {
-                        isPassed = true;
-                    } else if (correctAnswer && selectedAnswer.text && selectedAnswer.text === correctAnswer.text) {
-                        isPassed = true;
-                    }
-                }
-
-                const storedOutcome = selectedAnswer.outcome || record.outcome || '';
-                const outcome = timedOut
-                    ? 'You ran out of time. This question is marked as incorrect.'
-                    : storedOutcome;
-
                 return {
                     id: record.scenario.id || index + 1,
                     scenario: {
@@ -953,16 +936,15 @@ router.get('/users/:username/quiz-questions/:quizName', auth, async (req, res) =
                     },
                     selectedAnswer: {
                         text: selectedAnswer.text || '',
-                        outcome,
+                        outcome: selectedAnswer.outcome || '',
                         experience: Number(selectedAnswer.experience) || 0
                     },
                     correctAnswer: correctAnswer ? {
                         text: correctAnswer.text || '',
                         experience: Number(correctAnswer.experience) || 0
                     } : null,
-                    isCorrect: isPassed,
-                    status: isPassed ? 'passed' : (timedOut ? 'timeout' : 'failed'),
-                    timedOut
+                    status: record.status || (selectedAnswer.experience > 0 ? 'passed' : 'failed'),
+                    timedOut: record.timedOut === true
                 };
             } catch (error) {
                 console.error('Error formatting record:', error);
@@ -3093,7 +3075,7 @@ router.post('/auto-reset/:quizName', auth, async (req, res) => {
             if (!progress) return { score: null, completedAt: null };
             const qh = Array.isArray(progress.questionHistory) ? progress.questionHistory : [];
             if (qh.length > 0) {
-                const correct = qh.filter(q => q && q.timedOut !== true && q.selectedAnswer?.isTimeout !== true && q.isCorrect === true).length;
+                const correct = qh.filter(q => q && q.isCorrect).length;
                 const pct = Math.round((correct / qh.length) * 100);
                 return { score: pct, completedAt: progress.lastUpdated || new Date() };
             }

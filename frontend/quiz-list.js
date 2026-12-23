@@ -110,12 +110,6 @@ export class QuizList {
                                 </div>
                             </a>
                             <div class="guide-button-container">
-                                <a href="pages/${quizLower}-quiz.html"
-                                   class="quiz-go-button"
-                                   tabindex="0"
-                                   aria-label="Go to ${this.formatQuizName(quizName)} quiz">
-                                    Go to Quiz
-                                </a>
                                 <a class="quiz-guide-button" 
                                    data-quiz="${quizLower}" 
                                    href="#" 
@@ -204,10 +198,10 @@ export class QuizList {
             'raising-tickets': 'Learn best practices for raising and managing tickets',
             'cms-testing': 'Test CMS systems',
             'email-testing': 'Test email functionality',
-            'content-copy': 'Test content and copy proofing',
+            'content-copy': 'Test content copying',
             'locale-testing': 'Test localization',
             'script-metrics-troubleshooting': 'Analyze script metrics and troubleshoot issues',
-            'standard-script-testing': 'Practise the standard script testing approach',
+            'standard-script-testing': 'Test standard script',
             'test-types-tricks': 'Learn test types and tricks',
             'automation-interview': 'Review your understanding of automation testing',
             'fully-scripted': 'Test fully scripted scenarios',

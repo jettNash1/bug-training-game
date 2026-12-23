@@ -43,12 +43,6 @@ local.*
 qa-learning-hub-enhancements.docx
 ~WRL1511.tmp
 
-# Local review notes and internal quiz harness
-docs/learning-hub-review-log.md
-frontend/pages/test-quiz.html
-frontend/quizzes/test-quiz.js
-frontend/data/test-scenarios.js
-
 # AWS specific files
 aws/
 lambda/

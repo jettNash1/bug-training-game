@@ -210,7 +210,7 @@ export const scriptMetricsScenarios = {
                     },
                     {
                         text: 'Add a new row to the metrics table to account for the additional environment',
-                        outcome: 'Adding new rows won\'t address the issue as new rows already aren\'t being calculated.', 
+                        outcome: 'Adding new rows wont address the issue as new rows already aren\'t being calculated.', 
                         experience: -10
                     },
                     {

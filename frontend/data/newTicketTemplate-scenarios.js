@@ -9,7 +9,7 @@ export const newTicketTemplateScenarios = {
                 options: [
                     {
                         text: 'Immediately after identifying and investigating the issue',
-                        outcome: 'Immediate reporting keeps the details accurate and gives the developer more time to investigate and fix the issue.',
+                        outcome: 'Correct - Immediate reporting ensures accuracy and ensures the developer has additional time to investigate and fix the issue.',
                         experience: 15, 
                     },
                     {
@@ -120,23 +120,23 @@ export const newTicketTemplateScenarios = {
                 description: 'Which one of the following issue summaries resemble the correct Zoonou approach to writing tickets?',
                 options: [
                     {
-                        text: 'The app crashes immediately after selecting a photo to upload as a profile picture. The expected result is that the app does not crash.',
-                        outcome: 'Overly formal observed/expected statements make tickets unnecessarily verbose. The issue should be stated directly and clearly.',
+                        text: 'It has been observed that the app crashes immediately after selecting a photo to upload as a profile picture \n It is expected that the app does not crash',
+                        outcome: 'Using phrases like "It has been observed" and "It is expected" makes tickets unnecessarily verbose. The issue should be stated directly and clearly.',
                         experience: 0,
                     },
                     {
-                        text: 'The app crashes after selecting a photo.',
-                        outcome: 'This is concise, but it omits the steps and behaviour needed to reproduce the issue.',
+                        text: 'The app crashes immediately after selecting a photo to upload as a profile picture \n It is expected that the app does not crash',
+                        outcome: 'While this is concise, including "It is expected" statements is redundant. The expected behavior should be clear from the issue description.',
                         experience: -5
                     },
                     {
-                        text: 'When uploading a photo to set as a profile picture, the application crashes immediately after the image is selected. The expected result is that the app does not crash.',
-                        outcome: 'The issue description is clear, but adding a separate expected-result statement is unnecessary when the problem is already obvious.',
+                        text: 'When uploading a photo to set as a profile picture, the application crashes immediately after the image is selected. \n It is expected that the app does not crash',
+                        outcome: 'The issue description is clear but adding "It is expected" statements is unnecessary and makes the ticket longer than needed.',
                         experience: -10
                     },
                     {
                         text: 'When uploading a photo to set as a profile picture, the application crashes immediately after the image is selected.',
-                        outcome: 'This is the correct format - clear, concise, and describes the exact steps and behaviour without unnecessary formal phrasing.',
+                        outcome: 'This is the correct format - clear, concise, and describes the exact steps and behavior without unnecessary phrases like "It has been observed" or "It is expected".',
                         experience: 15
                     }
                 ]
@@ -367,7 +367,7 @@ export const newTicketTemplateScenarios = {
                         experience: -15
                     },
                     {
-                        text: '\'The size of this image is inconsistent with other images on the page\' or \'The text on this page differs from the provided copy deck\'',
+                        text: '\'This size of this image is inconsistent with other images on the page\' or \'The text on this page differs from the provided copy deck\'',                        
                         outcome: 'These phrases are actually good to use as they clearly highlight discrepancies between expected and actual behavior.',
                         experience: -5
                     }

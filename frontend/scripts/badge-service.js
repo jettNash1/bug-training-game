@@ -173,7 +173,7 @@ export class BadgeService {
                     scorePercentage = progress.score;
                 } else if (progress.questionHistory && progress.questionHistory.length > 0) {
                     // Calculate from question history - use total expected questions, not just attempted
-                    const correctAnswers = progress.questionHistory.filter(q => q && q.timedOut !== true && q.selectedAnswer?.isTimeout !== true && q.isCorrect === true).length;
+                    const correctAnswers = progress.questionHistory.filter(q => q.isCorrect).length;
                     // Only calculate percentage if they've completed the full quiz
                     if (progress.questionHistory.length === TOTAL_QUIZ_QUESTIONS) {
                         scorePercentage = (correctAnswers / TOTAL_QUIZ_QUESTIONS) * 100;
@@ -425,7 +425,7 @@ export class BadgeService {
             if (quizResult && quizResult.score !== undefined) {
                 scorePercentage = quizResult.score;
             } else if (progress && progress.questionHistory && progress.questionHistory.length > 0) {
-                const correctAnswers = progress.questionHistory.filter(q => q && q.timedOut !== true && q.selectedAnswer?.isTimeout !== true && q.isCorrect === true).length;
+                const correctAnswers = progress.questionHistory.filter(q => q.isCorrect).length;
                   // Only calculate percentage if they've completed the full quiz
                   if (progress.questionHistory.length === TOTAL_QUIZ_QUESTIONS) {
                       scorePercentage = (correctAnswers / TOTAL_QUIZ_QUESTIONS) * 100;

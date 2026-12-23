@@ -335,12 +335,12 @@ export const emailTestingScenarios = {
                     },
                     {
                         text: 'Understand that unsubscribe links may error due to test distribution differences from the live environment',
-                        outcome: 'Correct! This is potentially expected behaviour in a test environment, as a live environment may not yet be set up to support this functionality. These details should be provided by the client.',
+                        outcome: 'Correct! This is potentially expected behaviour in a test environment, as a live environment may not yet not be set up to support this functionality. These details should be provided by the client',
                         experience: 15
                     },
                     {
                         text: 'Test unsubscribe functionality in production environments',
-                        outcome: 'While production testing may work, it\'s not the recommended approach as this could disrupt ongoing monitoring by the client in production.',
+                        outcome: 'While production testing may work, it\'s not the recommended approach as this could disrupt on going monitoring by the client in production',
                         experience: 0
                     }
                 ]

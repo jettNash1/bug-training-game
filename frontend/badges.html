@@ -21,6 +21,36 @@
             border-bottom: none;
         }
         
+        /* Add matching styling for the badges nav button */
+        .badges-button {
+            background-color: var(--primary-color, #4a90e2);
+            color: white;
+            border-radius: 4px;
+            padding: 8px 16px;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 8px;
+            font-weight: 500;
+        }
+        
+        .badges-button:hover {
+            background-color: var(--primary-color-dark, #3a80d2);
+            color: white;
+        }
+        
+        .badges-button i {
+            margin-right: 6px;
+        }
+        
+        /* Style for active link */
+        .badges-button.active {
+            background-color: var(--primary-color-dark, #3a80d2);
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.2) inset;
+        }
+        
         /* Return to Learning Hub button */
         .return-button {
             display: inline-flex;
@@ -55,7 +85,7 @@
 <body>
     <header class="app-header" role="banner">
         <div class="logo">
-            <img src="assets/zoonou-logo-converted.svg" alt="Zoonou Logo" width="32" height="32">
+            <img src="../assets/zoonou-logo-converted.svg" alt="Zoonou Logo" width="32" height="32">
             <h1>QA Learning Hub</h1>
         </div>
         <div class="user-menu" role="navigation">
@@ -63,14 +93,8 @@
                 <div class="username" id="headerUsername"></div>
                 <div class="user-role">Learner</div>
             </div>
-            <a href="info.html" class="info-button" aria-label="View system information and help">
-                <i class="fa-solid fa-info-circle"></i> Info
-            </a>
-            <a href="badges.html" class="badges-button" aria-label="View your earned badges">
+            <a href="badges.html" class="badges-button active">
                 <i class="fa-solid fa-award"></i> Badges
-            </a>
-            <a href="index.html" class="profile-button" aria-label="View your profile">
-                <i class="fa-solid fa-user"></i> Profile
             </a>
             <button class="logout-button" onclick="handleLogout()" aria-label="Logout">Logout</button>
         </div>
@@ -109,7 +133,7 @@
 
     <footer>
         <div class="footer-content">
-            <p>&copy; 2027 Zoonou. All rights reserved.</p>
+            <p>&copy; 2024 Zoonou. All rights reserved.</p>
         </div>
     </footer>
 

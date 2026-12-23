@@ -261,7 +261,7 @@ export const issueVerificationScenarios = {
                 options: [
                     {
                         text: 'Identify unresolved issues as lower priority for retesting',
-                        outcome: 'Correct! Where possible, confirm with the project manager which issues, and how many, the client has been able to work on ahead of the issue verification session. If there are known unresolved issues, identify them as lower priority for retest.',
+                        outcome: 'Correct! Where possible, confirm with the project manager which & how many issues the client has been able to work on ahead of the issue verification session. If there are known unresolved issues, identify them as lower priority for retest.',
                         experience: 15
                     },
                     {
@@ -364,7 +364,7 @@ export const issueVerificationScenarios = {
                     },
                     {
                         text: 'Raise any new issue found during issue verification in the report summary',
-                        outcome: 'While a new issue can be stated in a report summary, they also require tickets to be raised.',
+                        outcome: 'While new issue can be stated in a report summary, they also require tickets to be raised.',
                         experience: 0
                     }
                 ]
@@ -420,7 +420,7 @@ export const issueVerificationScenarios = {
                     },
                     {
                         text: 'Leave the tickets that don\'t have any status update and include the information in the summary report.',
-                        outcome: 'It is best practice to confirm with the client which tickets are intended for verification.',
+                        outcome: 'It is best practice to confirm with the client which that has tickets are intended for verification.',
                         experience: 0
                     }
                 ]
@@ -531,7 +531,7 @@ export const issueVerificationScenarios = {
                     },
                     {
                         text: 'Document a basic status update of each existing issue within the release',
-                        outcome: 'Comprehensive reporting is required including new issues and regression details.',
+                        outcome: 'Comprehensive reporting needed is required including new issues and regression details.',
                         experience: -10
                     },
                     {

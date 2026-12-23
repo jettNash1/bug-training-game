@@ -143,42 +143,11 @@ body {
 .guide-button-container {
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
     width: 100%;
     padding: 8px 16px 16px 16px;
     margin-top: auto;
     position: relative;
     z-index: 10;
-}
-
-.quiz-go-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--primary-color);
-    color: white !important;
-    text-decoration: none;
-    padding: 8px 16px;
-    border-radius: 4px;
-    font-weight: 500;
-    text-align: center;
-    width: fit-content;
-    cursor: pointer;
-    border: none;
-}
-
-.quiz-go-button:hover,
-.quiz-go-button:focus {
-    background-color: #1f2d3a;
-    color: white !important;
-    text-decoration: none;
-}
-
-.quiz-go-button:focus {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
 }
 
 .quiz-guide-button {
@@ -344,10 +313,6 @@ body {
     margin-top: 12px;
     padding-top: 8px;
     text-align: center;
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
 }
 
 .quiz-guide-button {
@@ -769,8 +734,7 @@ body {
     overflow: hidden;
 }
 
-#progress-fill,
-.progress-fill {
+#progress-fill {
     height: 100%;
     background: linear-gradient(90deg, var(--secondary-color), var(--success-color));
     width: 0%;
@@ -2599,7 +2563,7 @@ select:disabled {
 }
 
 /* Header button styles for info and badges buttons */
-.info-button, .badges-button, .profile-button {
+.info-button, .badges-button {
     color: white;
     border-radius: 4px;
     padding: 8px 16px;
@@ -2611,18 +2575,6 @@ select:disabled {
     margin-right: 10px;
     font-weight: 500;
     font-size: 14px;
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-}
-
-.profile-button {
-    background-color: #6c757d;
-}
-
-.profile-button:hover {
-    background-color: #5a6268;
-    color: white;
 }
 
 .info-button {
