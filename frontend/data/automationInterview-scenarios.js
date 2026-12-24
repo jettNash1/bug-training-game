@@ -63,7 +63,7 @@ export const automationInterviewScenarios = {
                     description: 'You\'re writing a test script and need to locate elements on a web page. What\'s the best approach?',
                     options: [
                         {
-                            text: 'The approach should include the use unique IDs and data attributes',
+                            text: 'Use unique IDs and data attributes',
                             outcome: 'Perfect! This creates reliable and maintainable tests.',
                             experience: 15,
                         },

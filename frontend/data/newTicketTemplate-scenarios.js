@@ -61,7 +61,7 @@ export const newTicketTemplateScenarios = {
                 id: 3,
                 level: 'Basic',
                 title: 'Ticket Purpose',
-                description: 'Within Zoonou, tickets should what?',
+                description: 'Within Zoonou, what should tickets do?',
                 options: [
                     {
                         text: 'Be consistent, with the whole team following the same approach',
@@ -153,7 +153,7 @@ export const newTicketTemplateScenarios = {
                         experience: 15,
                     },
                     {
-                        text: 'You should request confirmation of the issue from another tester’',
+                        text: 'You should request confirmation of the issue from another tester',
                         outcome: 'While issues are posted within the channel to increase team awareness, tickets must be raised as they are observed and shouldn\'t be delayed.',
                         experience: -10
                     },
@@ -190,7 +190,7 @@ export const newTicketTemplateScenarios = {
                         experience: 20, 
                     },
                     {
-                        text: 'Test the primary environment only and determine the reproduction rate from multiple outcomes’',
+                        text: 'Test the primary environment only and determine the reproduction rate from multiple outcomes',
                         outcome: 'While the primary environment the issue was found is important, it is essential that other commonly used environments are verified as well.',
                         experience: -10
                     },

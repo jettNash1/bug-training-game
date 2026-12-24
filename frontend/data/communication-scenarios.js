@@ -314,7 +314,7 @@ export const communicationScenarios = {
                 id: 22,
                 level: 'Basic',
                 title: 'Duplicate Issue Prevention',
-                description: 'What is as an appropriate response when a colleague mentions raising an issue that you know has already been raised in a previous session?',
+                description: 'What is an appropriate response when a colleague mentions raising an issue that you know has already been raised in a previous session?',
                 options: [
                     {
                         text: 'Simply paste the issue link with no accompanying commentary',
@@ -345,22 +345,22 @@ export const communicationScenarios = {
                 description: 'Which of the following is not a key characteristic of effective communication?',
                 options: [
                     {
-                        text: 'Being clear is a key characteristic of effective communication',
+                        text: 'Being clear is not a key characteristic of effective communication',
                         outcome: 'Being clear and easy to understand is a characteristic of effective communication.',
                         experience: -5
                     },
                     {
-                        text: 'Being timely is a key characteristic of effective communication',
+                        text: 'Being timely is not a key characteristic of effective communication',
                         outcome: 'Being timely promotes professionalism and is a characteristic of effective communication.', 
                         experience: -10
                     },
                     {
-                        text: 'Being persuasive is a key characteristic of effective communication',
+                        text: 'Being persuasive is not a key characteristic of effective communication',
                         outcome: 'Correct! Being persuasive is not a characteristic of effective communication. The following characteristics should be observed. Being Clear, Consistent, Relevant, Timely, Honest, Open, and Approachable',
                         experience: 15,
                     },
                     {
-                        text: 'Being approachable is a key characteristic of effective communication',
+                        text: 'Being approachable is not a key characteristic of effective communication',
                         outcome: 'Being approachable and friendly, reachable promotes good relationship building and effective communication.',
                         experience: 0
                     }
@@ -466,8 +466,8 @@ export const communicationScenarios = {
                         experience: 20,
                     },
                     {
-                        text: 'The most senior person within the team should decide the outcome',
-                        outcome: 'All round team input and consensus is valuable as different observations can bring about solutions.',
+                        text: 'Stop the discussion and let each tester follow their own preferred approach',
+                        outcome: 'The team needs a shared approach. Stopping the discussion leaves the disagreement unresolved.',
                         experience: -5
                     },
                     {

@@ -60,26 +60,26 @@ export const testerMindsetScenarios = {
         id: 3,
         level: 'Basic',
         title: 'Test Environment Setup',
-        description: "The test environment is different from production. What's your approach?",
+        description: 'The test environment is different from production. What should you do first?',
         options: [
             {
-                text: 'Document the environment differences to be taken into consideration for test results',
-                outcome: 'Excellent! Understanding environment differences is crucial for testing and can be factored into any results.',
+                text: 'Record the differences and flag them, so any results can be judged in that context',
+                outcome: 'Correct! Environment differences should be recorded and flagged so results can be judged in that context.',
                 experience: 15,
             },
             {
-                text: 'Proceed with testing while monitoring for any potential environmental impact on test results.',
-                outcome: 'Environment differences can affect testing activities and result in missed issues if not documented for reference first.',
+                text: 'Start testing and mention the differences only if a result looks unexpected',
+                outcome: 'Environment differences should be recorded and flagged before testing, not only after an unexpected result.',
                 experience: -5
             },
             {
-                text: 'Execute test cases in the production environment to ensure accurate results',
+                text: 'Run the same checks in production so the results match live use',
                 outcome: 'Testing in production without correct user control can lead to unwarranted risks within the system.',
                 experience: -10
             },
             {
-                text: 'Request environment replication to safely conduct testing activities.',
-                outcome: 'Good thinking, but first, the current differences must be documented.',
+                text: 'Ask for a matching environment and start testing before recording the current differences',
+                outcome: 'A matching environment can be requested, but the current differences still need recording first.',
                 experience: 0
             }
         ]
@@ -116,26 +116,26 @@ export const testerMindsetScenarios = {
         id: 5,
         level: 'Basic',
         title: 'Test Planning',
-        description: 'How do you prepare for a new testing project?',
+        description: 'After reviewing the project requirements, what should preparation for a new testing project include?',
         options: [
             {
-                text: 'Review requirements, create test strategy, and identify risks',
-                outcome: 'Excellent! Thorough preparation leads to effective testing.',
+                text: 'Consider the scope, test approach, development stage, audience, and main user journeys before testing starts',
+                outcome: 'Correct! Preparation should use the project context, including scope, approach, development stage, audience, and main user journeys.',
                 experience: 15,
             },
             {
-                text: 'Start testing straight away to meet project timeline and deliverables',
+                text: 'Start testing straight away so the timeline is protected',
                 outcome: 'A lack of planning can lead to inefficient testing.',
                 experience: -5
             },
             {
-                text: 'Copy a test plan from previous project for efficiency',
-                outcome: 'Each project needs its own test approach and the need for specific testing tailored to each project is essential.',
+                text: 'Reuse the previous project’s test plan without checking this project’s context',
+                outcome: 'Each project needs its own test approach, tailored to that project’s context.',
                 experience: -5
             },
             {
-                text: 'Ask developers what and which areas to test within the project',
-                outcome: 'Developer input helps but thorough planning is required as a developer mindset is not always the same as an end user.',
+                text: 'Ask developers which areas they think should be tested, and use that as the full plan',
+                outcome: 'Developer input helps, but preparation still needs the project context, audience, and user journeys.',
                 experience: 0
             }
         ]
@@ -148,22 +148,22 @@ export const testerMindsetScenarios = {
         description: 'When adopting a tester mindset for Issue Verification (IV), which is not a characteristic of the process?',
         options: [
             {
-                text: 'Being competitive is not a characteristic of an Issue Verifcation tester mindset',
+                text: 'Being competitive is not a characteristic of an Issue Verification tester mindset',
                 outcome: 'Correct! Being detailed, timely, observant, investigative, impartial, and quality-driven are all characteristics of a tester mindset during Issue Verification not being competitive.',
                 experience: 15,
             },
             {
-                text: 'Being detailed is not a characteristic of an Issue Verifcation tester mindset',
+                text: 'Being detailed is not a characteristic of an Issue Verification tester mindset',
                 outcome: 'Being detailed is a characteristic for Issue Verification, aiming to provide the client with valuable information to aid them in fixing outstanding issues.',
                 experience: -5
             },
             {
-                text: 'Being investigative is not a characteristic of an Issue Verifcation tester mindset',
-                outcome: 'Being investigative is a characteristic of Issue Verifcation, actively looking for ways to discover new issues.',
+                text: 'Being investigative is not a characteristic of an Issue Verification tester mindset',
+                outcome: 'Being investigative is a characteristic of Issue Verification, actively looking for ways to discover new issues.',
                 experience: -10
             },
             {
-                text: 'Being impartial is not a characteristic of an Issue Verifcation tester mindset',
+                text: 'Being impartial is not a characteristic of an Issue Verification tester mindset',
                 outcome: 'Being impartial is a characteristic of Issue Verification, we may observe an issue differently from a client and must be objective in our feedback.',
                 experience: 0
             }

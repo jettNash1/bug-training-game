@@ -232,7 +232,7 @@ export const fullyScriptedScenarios = {
                 description: 'What is the primary context in which fully scripted testing is recommended?',
                 options: [
                     {
-                        text: 'It is recommended larger scale or complex projects with specific scope requirements',
+                        text: 'It is recommended for larger scale or complex projects with specific scope requirements',
                         outcome: 'Correct! Fully scripted testing is for larger scale or complex projects that need specific test scenarios.',
                         experience: 15,
                     },
@@ -521,7 +521,7 @@ export const fullyScriptedScenarios = {
                 options: [
                     {
                         text: 'These should be kept completely separate',
-                        outcome: 'They should be integrated with functional tests as it forms parity during testing activites.',
+                        outcome: 'They should be integrated with functional tests as it forms parity during testing activities.',
                         experience: -5
                     },
                     {

@@ -119,23 +119,23 @@ export const buildVerificationScenarios = {
                 description: 'How should you handle issues found during Build Verification Testing?',
                 options: [
                     {
-                        text: 'Report major functional issues immediately and request a new build for critical failures',
-                        outcome: 'Perfect! Quick reporting of critical issues is essential.',
+                        text: 'Report the major or blocking issues, and request a new build once the fix is ready',
+                        outcome: 'Correct! Build Verification issues should be reported, and a new build requested once the fix is ready.',
                         experience: 15,
                     },
                     {
-                        text: 'Continue with the tests set out in project planning',
-                        outcome: 'Critical issues need immediate attention and documenting.',
+                        text: 'Continue the remaining planned tests without reporting the failures',
+                        outcome: 'Failures should be reported. They can affect the ability to carry out further testing.',
                         experience: -10
                     },
                     {
-                        text: 'Attempt to look for a fix resolution to the issues yourself',
-                        outcome: 'Issues must be reported for full and proper resolution so the tester can continue with testing activities.',
+                        text: 'Try to fix the issues yourself before telling anyone',
+                        outcome: 'Issues must be reported so they can be analysed and fixed, and a new build released.',
                         experience: -5
                     },
                     {
-                        text: 'Document all minor issues found during build verification testing',
-                        outcome: 'While minor issues need documenting, major issues need priority attention.',
+                        text: 'Record only the minor issues and leave the major failures for later',
+                        outcome: 'Build Verification focuses on major functional and blocking issues. Those failures should be reported.',
                         experience: 0
                     }
                 ]
@@ -175,22 +175,22 @@ export const buildVerificationScenarios = {
                 description: 'Which of the following is not considered a characteristic of Build Verification Testing according to the guide?',
                 options: [
                     {
-                        text: 'Acceptance is a characteristic of build verification testing',
+                        text: 'Acceptance is not a characteristic of Build Verification Testing',
                         outcome: 'Acceptance is a characteristic and is defined as establishing approval that the software has met specifications.',
                         experience: -5
                     },
                     {
-                        text: 'Validation is a characteristic of build verification testing',
+                        text: 'Validation is not a characteristic of Build Verification Testing',
                         outcome: 'Validation is a characteristic and is defined as checking software integrity ahead of further testing.',
                         experience: -10
                     },
                     {
-                        text: 'Customisation is a characteristic of build verification testing',
+                        text: 'Customisation is not a characteristic of Build Verification Testing',
                         outcome: 'Correct! This is not a characteristic of build verification testing such as Acceptance, Validation, Regression, and Efficiency.',
                         experience: 15,
                     },
                     {
-                        text: 'Regression is a characteristic of build verification testing',
+                        text: 'Regression is not a characteristic of Build Verification Testing',
                         outcome: 'Regression is a characteristic and is defined as developing a set of test cases to check critical functionality and that no new bugs have been introduced as a result of development activities.',
                         experience: 0
                     }

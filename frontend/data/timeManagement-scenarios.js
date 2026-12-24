@@ -202,7 +202,7 @@ export const timeManagementScenarios = {
             id: 18,
             level: 'Basic',
             title: 'Environment Time Management',
-            description: 'What is recommend regarding testing environments and user journeys?',
+            description: 'What is recommended regarding testing environments and user journeys?',
             options: [
                 {
                     text: 'All environments should receive equal testing time regardless of user behaviour.',
@@ -248,8 +248,8 @@ export const timeManagementScenarios = {
                     experience: -5
                 },
                 {
-                    text: 'Project time assessment should be carried out according to predetermined intervals set at the beginning of the project',
-                    outcome: 'While this could be true for specific projects. Testers should also apply continuous assessment based on actual progress.',
+                    text: 'Reassess timings only at the intervals agreed at the start of the project, without checking progress during the day',
+                    outcome: 'Timings should be reassessed throughout the day based on progress and what is left to cover, not only at the intervals agreed at the start.',
                     experience: 0
                 }
             ]

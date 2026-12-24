@@ -61,7 +61,7 @@ export const testTypesScenarios = {
                 id: 3,
                 level: 'Basic',
                 title: 'Test Email Address',
-                description: 'What is the recommended email domain for test email addresses?',
+                description: 'At Zoonou, what email domain should testers use for test email addresses?',
                 options: [
                     {
                         text: '@testing.com',
@@ -117,27 +117,55 @@ export const testTypesScenarios = {
                 id: 5,
                 level: 'Basic',
                 title: 'Virtual Private Network Usage',
-                description: 'What is a Virtual Private Network primarily used for in testing?',
+                description: 'At Zoonou, what is a VPN primarily used for in testing?',
                 options: [
                     {
-                        text: 'This is used for generating fake data',
-                        outcome: 'This is related to testing, but not specific to Virtual Private Network functionality.',
+                        text: 'To generate fake test data',
+                        outcome: 'This is related to testing, but not specific to VPN functionality.',
                         experience: 0
                     },
                     {
-                        text: 'This is used for simulating different locations',
-                        outcome: 'Correct! This accurately describes Virtual Private Network usage for testing purposes.',
+                        text: 'To make a secure connection to a remote server, including the office VPN for IP-whitelisted test environments',
+                        outcome: 'Correct! A VPN makes a secure connection to a remote server. At Zoonou, the office VPN is used to access test environments that have the office IP address whitelisted.',
                         experience: 15
                     },
                     {
-                        text: 'This is used for creating screenshots',
-                        outcome: 'This is unrelated to Virtual Private Network usage',
+                        text: 'To create screenshots',
+                        outcome: 'This is unrelated to VPN usage.',
                         experience: -10
                     },
                     {
-                        text: 'This is used for storing test results',
-                        outcome: 'This is unrelated to Virtual Private Network usage',
+                        text: 'To store test results',
+                        outcome: 'This is unrelated to VPN usage.',
                         experience: -5
+                    }
+                ]
+            },
+            {
+                id: 16,
+                level: 'Basic',
+                title: 'Locale VPN Connection',
+                description: 'When a locale check needs a country-specific connection, what should the tester use?',
+                options: [
+                    {
+                        text: 'The office VPN only, because it already provides a secure connection',
+                        outcome: 'The office VPN is for IP-whitelisted test environments. A locale check that needs a country-specific connection should use a country-specific VPN.',
+                        experience: -5
+                    },
+                    {
+                        text: 'A country-specific VPN connection, then disconnect afterwards',
+                        outcome: 'Correct! A country-specific VPN connection can be used for locale checks, and the tester should disconnect afterwards to return to the usual network.',
+                        experience: 15
+                    },
+                    {
+                        text: 'BrowserStack, because a remote device can stand in for a different country',
+                        outcome: 'BrowserStack provides extra devices and browsers. It is not the country-specific connection used for a locale check.',
+                        experience: -10
+                    },
+                    {
+                        text: 'No VPN, because the tester’s usual network already shows every locale',
+                        outcome: 'A locale check that needs a country-specific connection should use a country-specific VPN, then disconnect afterwards.',
+                        experience: 0
                     }
                 ]
             }
@@ -376,25 +404,25 @@ export const testTypesScenarios = {
                 id: 14,
                 level: 'Advanced',
                 title: 'Samsung Device Testing',
-                description: 'What should be checked on Samsung devices during testing?',
+                description: 'What should be checked on Samsung devices during website testing?',
                 options: [
                     {
-                        text: 'Battery percentage should be checked during application or website testing',
+                        text: 'Battery percentage should be checked during website testing',
                         outcome: 'This is related to device settings but would not be essential focus for testing',
                         experience: 0
                     },
                     {
-                        text: 'Default font size setting should be checked during application or website testing',
+                        text: 'Check that the font size is set to the default setting',
                         outcome: 'Correct! Checking that font size is set to default on Samsung devices can expose rendering issues.',
                         experience: 25
                     },
                     {
-                        text: 'Accounts & Back Up should be checked during application or website testing',
+                        text: 'Accounts and backup should be checked during website testing',
                         outcome: 'This would not directly affect general testing activities',
                         experience: -10
                     },
                     {
-                        text: 'Safety & Emergency should be checked during application or website testing',
+                        text: 'Safety and emergency should be checked during website testing',
                         outcome: 'This would not directly affect general testing activities',
                         experience: -5
                     }

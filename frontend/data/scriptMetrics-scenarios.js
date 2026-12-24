@@ -23,7 +23,7 @@ export const scriptMetricsScenarios = {
                         experience: -10
                     },
                     {
-                        text: 'To gauge project progress and determine resources required to complete the testing activites',
+                        text: 'To gauge project progress and determine resources required to complete the testing activities',
                         outcome: 'This is true but incomplete as it misses the reporting aspect.',
                         experience: 0
                     }
@@ -508,7 +508,7 @@ export const scriptMetricsScenarios = {
                         experience: -10
                     },
                     {
-                        text: 'Identify that the metrics are incorrect and adjust formula and call references to ensure the correct values are being displayed.',
+                        text: 'Identify that the metrics are incorrect and adjust formula and cell references to ensure the correct values are being displayed.',
                         outcome: 'Correct! - This identifies and resolves the source of discrepancies.',
                         experience: 25,
                     }

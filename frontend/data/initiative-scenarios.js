@@ -311,8 +311,8 @@ export const initiativeScenarios = {
                         experience: -10
                     },
                     {
-                        text: 'Document the issues raised and communicate these for others to investigate',
-                        outcome: 'While documentation is important, taking action on the actual issues as well is better.',
+                        text: 'Log all identified issues within the report',
+                        outcome: 'Logging every issue is useful, but the highest initiative is to investigate the cause, propose prevention, and leave lower-priority tickets out of the report.',
                         experience: 0
                     }
                 ]

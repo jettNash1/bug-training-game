@@ -230,7 +230,7 @@ export const riskManagementScenarios = {
             id: 19,
             level: 'Basic',
             title: 'Risk Management Objectives',
-            description: 'What is an of the objectives of risk management?',
+            description: 'What is one of the objectives of risk management?',
             options: [
                 {
                     text: 'To understand how risks can affect our work',

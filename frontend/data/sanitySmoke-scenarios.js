@@ -325,7 +325,7 @@ export const sanitySmokeScenarios = {
                 },
                 {
                     text: 'It can be too time-consuming and expensive to execute the tests',
-                    outcome: 'It\'s actually less time-consuming and less expensive as it only focus\' on limited functionality.',
+                    outcome: 'It\'s actually less time-consuming and less expensive as it only focuses on limited functionality.',
                     experience: -15
                 },
                 {
@@ -469,7 +469,7 @@ export const sanitySmokeScenarios = {
                 },
                 {
                     text: 'To completely eliminate all software bugs within the system under test',
-                    outcome: 'Testing can help identify defects but it does noy eliminate all bugs',
+                    outcome: 'Testing can help identify defects but it does not eliminate all bugs',
                     experience: -15
                 },
                 {
@@ -558,7 +558,7 @@ export const sanitySmokeScenarios = {
                 },
                 {
                     text: 'Project timelines are kept on schedule and deliverables can be met ahead of time',
-                    outcome: 'While this approach could reduce testing time, it could also prolong them if critical issues are missed earlier in testing activites',
+                    outcome: 'While this approach could reduce testing time, it could also prolong them if critical issues are missed earlier in testing activities',
                     experience: -10
                 },
                 {

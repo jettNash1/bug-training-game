@@ -261,7 +261,7 @@ export const riskAnalysisScenarios = {
                 description: 'During the Scoping/Presale stage, who has responsibility for risk assessment according to the guide?',
                 options: [
                     {
-                        text: 'Delivery Manager, Head of Service or Project Manager if involving in scoping should be responsible for the risk assessment',
+                        text: 'Delivery Manager, Head of Service or Project Manager if involved in scoping should be responsible for the risk assessment',
                         outcome: 'Correct! If involved in scoping the responsibility belongs to Delivery Manager, Head of Service or Project Manager.',
                         experience: 15,
                     },

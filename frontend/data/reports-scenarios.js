@@ -208,7 +208,7 @@ export const reportsScenarios = {
                 description: 'How should you present the top issues in the report?',
                 options: [
                     {
-                        text: 'List most functionally impactive issues, include blocking issues separately, hyperlink all references',
+                        text: 'List the most functionally impactful issues, include blocking issues in their own section, hyperlink all references',
                         outcome: 'Perfect! This provides organised issue overview.',
                         experience: 20,
                     },

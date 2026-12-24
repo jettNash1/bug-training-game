@@ -102,7 +102,7 @@ export const emailTestingScenarios = {
                         experience: -5
                     },
                     {
-                        text: 'Across all supported email clients and envrionments',
+                        text: 'Across all supported email clients and environments',
                         outcome: 'Correct! Dark mode should be tested across all supported platforms',
                         experience: 15
                     },
